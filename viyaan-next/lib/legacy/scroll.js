@@ -19,7 +19,7 @@ export function startScroll({ calm, lite }) {
     const seen = new Map();
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    }), { rootMargin: "0px 0px 12% 0px", threshold: 0.05 });
     targets.forEach((el) => {
       const n = seen.get(el.parentElement) || 0;
       seen.set(el.parentElement, n + 1);

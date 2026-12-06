@@ -759,3 +759,29 @@ p, li { text-wrap: pretty; }
   .consent { bottom: 84px; }
   .brand small { display: block; }
 }
+
+/* ---------- v4: inner pages get the same look as the home hero ---------- */
+.page__head { position: relative; overflow: hidden; margin-bottom: clamp(28px, 4vw, 48px); padding: clamp(32px, 5vw, 64px) clamp(22px, 4.5vw, 64px); border: 1px solid #e3d2a6; border-radius: 32px; background: radial-gradient(60% 110% at 88% 20%, #f2e8cf 0%, #f8f1de 55%, #fffdf8 100%); box-shadow: var(--shadow-lg), inset 0 1px 0 #fff; }
+.page__head::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M-20 300 C 220 250, 380 380, 620 300 S 980 160, 1220 210' fill='none' stroke='%23c7a76c' stroke-width='1.4'/%3E%3Cpath d='M-20 360 C 260 310, 460 400, 700 340 S 1040 240, 1220 280' fill='none' stroke='%23c7a76c' stroke-width='1.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.page__head > * { position: relative; }
+.page__head h1 { max-width: 15ch; }
+.page__lead { max-width: 56ch; }
+.page--wide .page__head h1 { max-width: 18ch; }
+.faq__list details, .review, .post-card, .contact-form, .contact-side, .callout, .empty { background: #fff; border: 1px solid #e9e0cb; border-radius: 24px; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgba(35,36,39,.25); }
+.faq__list details { padding: 4px 24px; margin-bottom: 12px; }
+.review, .post-card, .callout, .empty { padding: 24px; }
+.contact-form, .contact-side { padding: clamp(22px, 3.5vw, 40px); }
+@media (max-width: 640px) {
+  .page { padding-top: 104px; }
+  .page__head { border-radius: 24px; }
+  .contact-form, .contact-side { padding: 20px; }
+  .faq__list details { padding: 2px 18px; }
+}
+.faq > .head { position: relative; overflow: hidden; padding: clamp(32px, 5vw, 64px) clamp(22px, 4.5vw, 64px); border: 1px solid #e3d2a6; border-radius: 32px; background: radial-gradient(60% 110% at 88% 20%, #f2e8cf 0%, #f8f1de 55%, #fffdf8 100%); box-shadow: var(--shadow-lg), inset 0 1px 0 #fff; }
+.faq > .head::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M-20 300 C 220 250, 380 380, 620 300 S 980 160, 1220 210' fill='none' stroke='%23c7a76c' stroke-width='1.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.faq > .head > * { position: relative; }
+.faq__list { border-top: 0; margin-top: 28px; }
+.faq details[open] { border-color: #e3d2a6; }
+@media (max-width: 800px) { .faq > .head { grid-template-columns: 1fr; border-radius: 24px; } }
+section.faq { padding-top: 104px; }
+@media (min-width: 801px) { section.faq { padding-top: 140px; } }
