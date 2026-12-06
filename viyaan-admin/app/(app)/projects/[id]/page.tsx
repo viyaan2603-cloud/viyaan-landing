@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
-import { addPayment, addTask, deletePayment, deleteProject, deleteTask, moveTask, setProjectStatus } from '@/app/actions';
+import { addMilestone, addPayment, addTask, deleteMilestone, deletePayment, deleteProject, deleteTask, moveTask, saveProjectDetails, setProjectStatus, toggleMilestone } from '@/app/actions';
 import { requireAdmin } from '@/lib/auth';
-import { day, inr, PROJECT_STATUS, TASK_STATUS } from '@/lib/format';
+import { day, daysLeft, inr, PRIORITY, PROJECT_STATUS, TASK_STATUS } from '@/lib/format';
 
 export const metadata = { title: 'Project' };
 
@@ -10,24 +10,61 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const { supabase } = await requireAdmin();
   const { data: p } = await supabase.from('projects').select('*').eq('id', id).maybeSingle();
   if (!p) notFound();
-  const [{ data: tasks }, { data: pays }, { data: client }] = await Promise.all([
+  const [{ data: tasks }, { data: pays }, { data: client }, { data: miles }] = await Promise.all([
     supabase.from('tasks').select('*').eq('project_id', id).order('created_at'),
     supabase.from('payments').select('*').eq('project_id', id).order('paid_on', { ascending: false }),
     p.client_id ? supabase.from('clients').select('name').eq('id', p.client_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('milestones').select('*').eq('project_id', id).order('due_date', { ascending: true, nullsFirst: false }).order('created_at'),
   ]);
   const paid = (pays ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const due = Math.max(0, Number(p.quote_amount) - paid);
   const order = Object.keys(TASK_STATUS);
   const pct = Number(p.quote_amount) > 0 ? Math.min(100, Math.round((paid / Number(p.quote_amount)) * 100)) : 0;
+  const left = daysLeft(p.due_date);
+  const late = p.status !== 'done' && left !== null && left < 0;
+  const mdone = (miles ?? []).filter((m) => m.done).length;
   const tdone = (tasks ?? []).filter((t) => t.status === 'done').length;
   return (
     <main>
       <p><a href="/projects">← All projects</a></p>
-      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></p></header>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)}{late ? <> · <span className="late">{-left!} day{left === -1 ? '' : 's'} overdue</span></> : left !== null && left >= 0 && p.status !== 'done' ? ` · ${left === 0 ? 'due today' : left + ' day' + (left === 1 ? '' : 's') + ' left'}` : ''} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span> <span className={`pill pr-${p.priority}`}>{PRIORITY[p.priority]} priority</span></p></header>
+      {(p.live_url || p.repo_url) && <div className="row" style={{ marginBottom: 12 }}>{p.live_url && <a className="btn gold" href={p.live_url} target="_blank" rel="noopener noreferrer">Open live site</a>}{p.repo_url && <a className="btn" href={p.repo_url} target="_blank" rel="noopener noreferrer">Open code</a>}</div>}
       <form action={setProjectStatus} className="row">
         <input type="hidden" name="id" value={p.id} />
         <select name="status" aria-label="Project status" defaultValue={p.status}>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <button className="btn">Save status</button>
+      </form>
+
+      <h2>Details</h2>
+      <form action={saveProjectDetails} className="stack">
+        <input type="hidden" name="id" value={p.id} />
+        <label>What are we building?<textarea name="description" rows={4} maxLength={4000} defaultValue={p.description} placeholder="Scope, what the client asked for, anything agreed" /></label>
+        <div className="fields">
+          <label>Start date<input name="start_date" type="date" defaultValue={p.start_date ?? ''} /></label>
+          <label>Due date<input name="due_date" type="date" defaultValue={p.due_date ?? ''} /></label>
+          <label>Priority<select name="priority" defaultValue={p.priority}>{Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        </div>
+        <div className="fields">
+          <label>Live site address<input name="live_url" type="url" maxLength={300} defaultValue={p.live_url ?? ''} placeholder="https://" /></label>
+          <label>Code address<input name="repo_url" type="url" maxLength={300} defaultValue={p.repo_url ?? ''} placeholder="https://github.com/…" /></label>
+        </div>
+        <label>Notes for this project<textarea name="notes" rows={5} maxLength={8000} defaultValue={p.notes} placeholder="Passwords go in a password manager, not here. Decisions, calls, what to do next." /></label>
+        <button className="btn dark">Save details</button>
+      </form>
+
+      <h2>Milestones <span className="muted small">{mdone} of {(miles ?? []).length} done</span></h2>
+      {!!miles?.length && <ul className="miles">{miles.map((m) => { const ml = daysLeft(m.due_date); return (
+        <li key={m.id} className={m.done ? 'done' : ''}>
+          <form action={toggleMilestone}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="project_id" value={p.id} /><button className="chip go" name="done" value={m.done ? '0' : '1'} aria-label={(m.done ? 'Mark not done: ' : 'Mark done: ') + m.title}>{m.done ? '✓ Done' : 'Mark done'}</button></form>
+          <span className="mtitle">{m.title}</span>
+          <span className={'muted small' + (!m.done && ml !== null && ml < 0 ? ' late' : '')}>{m.due_date ? day(m.due_date) + (!m.done && ml !== null && ml < 0 ? ' · overdue' : '') : 'No date'}</span>
+          <form action={deleteMilestone}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="project_id" value={p.id} /><button className="chip del" aria-label={'Delete milestone ' + m.title}>Delete</button></form>
+        </li>); })}</ul>}
+      <form action={addMilestone} className="row spaced">
+        <input type="hidden" name="project_id" value={p.id} />
+        <label>New milestone<input name="title" required maxLength={200} placeholder="e.g. First design shown to client" /></label>
+        <label>Date<input name="due_date" type="date" /></label>
+        <button className="btn dark">Add milestone</button>
       </form>
 
       <h2>Tasks</h2>

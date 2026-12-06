@@ -1,19 +1,21 @@
 import { addProject } from '@/app/actions';
 import { requireAdmin } from '@/lib/auth';
-import { day, inr, PROJECT_STATUS } from '@/lib/format';
+import { day, daysLeft, inr, PRIORITY, PROJECT_STATUS } from '@/lib/format';
 
 export const metadata = { title: 'Projects' };
 
 export default async function Projects({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const { supabase } = await requireAdmin();
   const { s } = await searchParams;
-  const filter = s && PROJECT_STATUS[s] ? s : '';
+  const filter = s && (PROJECT_STATUS[s] || s === 'overdue') ? s : '';
+  const isLate = (p: { status: string; due_date: string | null }) => p.status !== 'done' && (daysLeft(p.due_date) ?? 0) < 0;
   const [{ data: all }, { data: clients }, { data: tasks }] = await Promise.all([
-    supabase.from('projects').select('id,name,status,quote_amount,due_date,client_id').order('created_at', { ascending: false }),
+    supabase.from('projects').select('id,name,status,quote_amount,due_date,client_id,priority').order('created_at', { ascending: false }),
     supabase.from('clients').select('id,name').order('name'),
     supabase.from('tasks').select('project_id,status'),
   ]);
-  const list = (all ?? []).filter((p) => !filter || p.status === filter);
+  const rank: Record<string, number> = { high: 0, normal: 1, low: 2 };
+  const list = (all ?? []).filter((p) => !filter || (filter === 'overdue' ? isLate(p) : p.status === filter)).sort((a, b) => (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0) || rank[a.priority] - rank[b.priority] || (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'));
   const cname = new Map((clients ?? []).map((c) => [c.id, c.name]));
   const total = all?.length ?? 0;
   const n = (st: string) => (all ?? []).filter((p) => p.status === st).length;
@@ -21,11 +23,12 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   return (
     <main>
       <header className="pagehead"><span className="eyebrow">Delivery</span><h1>Projects</h1><p className="muted">Everything you are building, in one calm place.</p></header>
-      <section className="figs" aria-label="Summary">
+      <section className="figs five" aria-label="Summary">
         <a className="fig green" href="/projects"><h2>Total projects</h2><p className="big">{total}</p></a>
         <a className="fig" href="/projects?s=done"><h2>Finished</h2><p className="big">{n('done')}</p></a>
         <a className="fig" href="/projects?s=running"><h2>Running</h2><p className="big">{n('running')}</p></a>
         <a className="fig" href="/projects?s=pending"><h2>Pending</h2><p className="big">{n('pending')}</p></a>
+        <a className="fig dark" href="/projects?s=overdue"><h2>Overdue</h2><p className="big">{(all ?? []).filter(isLate).length}</p></a>
       </section>
       {!list.length ? <div className="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9" /></svg><b>No projects{filter ? ' with this status' : ' yet'}</b>Add your first one below.</div> : (
         <div className="pcards">{list.map((p) => (
@@ -34,7 +37,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
             <span className="muted small">{p.client_id ? cname.get(p.client_id) ?? 'No client' : 'No client yet'}</span>
             <div><div className="progress" role="progressbar" aria-label="Tasks done" aria-valuenow={progress(p.id)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: progress(p.id) + '%' }} /></div>
               <div className="meta"><span>{progress(p.id)}% of tasks done</span><span>{inr(p.quote_amount)}</span></div></div>
-            <span className="muted small">Due {day(p.due_date)}</span>
+            <span className={'muted small' + (isLate(p) ? ' late' : '')}>Due {day(p.due_date)}{isLate(p) ? ' · overdue' : ''}{p.priority === 'high' ? ' · High priority' : ''}</span>
           </a>))}</div>
       )}
       <h2>Add a project</h2>

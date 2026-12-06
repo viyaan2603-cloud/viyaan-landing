@@ -10,6 +10,10 @@ const n = (f: FormData, k: string) => { const v = Number(String(f.get(k) ?? '').
 const ENQ = ['new', 'contacted', 'preview_sent', 'quoted', 'won', 'lost'];
 const PRJ = ['pending', 'running', 'paused', 'done'];
 const TSK = ['todo', 'doing', 'review', 'done'];
+const PRI = ['low', 'normal', 'high'];
+// Only plain web addresses are stored, so a link can never be a script.
+const link = (f: FormData, k: string) => { const v = s(f, k, 300); if (!v) return null; try { const u = new URL(v); return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null; } catch { return null; } };
+const date = (f: FormData, k: string) => { const v = s(f, k, 12); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; };
 
 // ---------- sign in / out ----------
 export async function login(_: unknown, f: FormData) {
@@ -90,6 +94,38 @@ export async function setProjectStatus(f: FormData) {
   await supabase.from('projects').update({ status }).eq('id', id);
   await audit(supabase, user.id, 'status:' + status, 'project', id);
   revalidatePath('/projects'); revalidatePath('/projects/' + id); revalidatePath('/');
+}
+export async function saveProjectDetails(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), priority = s(f, 'priority', 10);
+  if (!PRI.includes(priority)) return;
+  await supabase.from('projects').update({
+    description: s(f, 'description', 4000), start_date: date(f, 'start_date'), due_date: date(f, 'due_date'),
+    live_url: link(f, 'live_url'), repo_url: link(f, 'repo_url'), priority, notes: s(f, 'notes', 8000),
+  }).eq('id', id);
+  await audit(supabase, user.id, 'details', 'project', id);
+  revalidatePath('/projects/' + id); revalidatePath('/projects'); revalidatePath('/');
+}
+export async function addMilestone(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const pid = s(f, 'project_id', 60), title = s(f, 'title', 200); if (!title) return;
+  const { data } = await supabase.from('milestones').insert({ project_id: pid, title, due_date: date(f, 'due_date') }).select('id').single();
+  await audit(supabase, user.id, 'create', 'milestone', data?.id);
+  revalidatePath('/projects/' + pid);
+}
+export async function toggleMilestone(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), pid = s(f, 'project_id', 60);
+  await supabase.from('milestones').update({ done: f.get('done') === '1' }).eq('id', id);
+  await audit(supabase, user.id, 'toggle', 'milestone', id);
+  revalidatePath('/projects/' + pid);
+}
+export async function deleteMilestone(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), pid = s(f, 'project_id', 60);
+  await supabase.from('milestones').delete().eq('id', id);
+  await audit(supabase, user.id, 'delete', 'milestone', id);
+  revalidatePath('/projects/' + pid);
 }
 export async function deleteProject(f: FormData) {
   const { supabase, user } = await requireAdmin();
