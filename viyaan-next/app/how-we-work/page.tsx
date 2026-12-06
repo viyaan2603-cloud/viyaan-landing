@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import Wordmark from '@/components/Wordmark';
 
 export const metadata: Metadata = {
-  title: { absolute: 'How we work — clear steps, a fixed price, a demo every week | Viyaan' },
-  description: 'How Viyaan builds your project: a free call, a written plan with a fixed price, a working demo every week, then launch and training. You own the code and the data.',
+  title: { absolute: 'How we work — a prototype first, one price, a demo every week | Viyaan' },
+  description: 'How Viyaan works differently: you get a prototype and a written quote before you pay, one fixed price, a working demo every week, and you own the code and the data.',
   alternates: { canonical: '/how-we-work' },
 };
 
 const STEPS = [
-  { n: '01', h: 'Understand', t: 'A free call to see how you work today and what slows you down. Plain words, no jargon.', img: 'brief', alt: 'Sample call notes for a café: what we heard and what would help most', w: 2400, hh: 1500 },
-  { n: '02', h: 'Define', t: 'A written plan with the features, a fixed price and the dates, agreed before we start.', img: 'plan', alt: 'Sample written plan with features, a six-week timeline and sign-off', w: 2400, hh: 1500 },
-  { n: '03', h: 'Build', t: 'A working demo every week. You see it grow and shape it as we go.', img: 'demo', alt: 'Sample week three demo with progress and the owner’s feedback', w: 2400, hh: 1500 },
-  { n: '04', h: 'Hand over', t: 'Launch, training for your team, and support after. The code and the data are yours.', img: 'cafe-desktop', alt: 'The finished sample café website, live', w: 2400, hh: 2340 },
+  { n: '01', h: 'We show you first. You pay later.', t: 'Tell us your idea. Within 7 days you get a working prototype to look through, plus a written quote. Most studios ask for a deposit and show you work weeks later. We do it the other way round, and you decide afterwards.', img: 'cafe-desktop', alt: 'A sample prototype: a café website made before any payment', w: 3300, hh: 3300 },
+  { n: '02', h: 'One price, in writing.', t: 'The quote lists the features, the dates and a fixed price, agreed before we start. No hourly meter. Extra ideas are quoted separately, and only if you want them.', img: 'plan', alt: 'Sample written quote with features, a timeline and a fixed price', w: 3200, hh: 2000 },
+  { n: '03', h: 'You watch it grow.', t: 'A working demo every week, not a status report. You click through it, tell us what to change, and nothing is a surprise on launch day.', img: 'demo', alt: 'Sample weekly demo with progress and the owner’s feedback', w: 3200, hh: 2000 },
+  { n: '04', h: 'You keep everything.', t: 'The code, the design and your customers’ data are yours from day one. No lock-in: if you ever want to take it elsewhere, you can.', img: 'crm-desktop', alt: 'A sample business dashboard whose data belongs to the owner', w: 3300, hh: 2100 },
 ];
 
 export default function Page() {
@@ -20,7 +20,7 @@ export default function Page() {
   <header className="page__head hww__head">
     <p className="eyebrow"><i></i>How we work</p>
     <h1 className="disp">Wonder how <em>we work?</em></h1>
-    <p className="page__lead">Follow one sample project, a café website, from the first call to launch. Four steps, no surprises.</p>
+    <p className="page__lead">Most studios start with a contract. We start with a prototype. Here is what that changes for you.</p>
     <p className="hww__cue" aria-hidden="true">Scroll <i>↓</i></p>
   </header>
 
@@ -28,13 +28,13 @@ export default function Page() {
     <section key={s.n} className="scene" data-scene aria-labelledby={`h-${s.n}`}>
       <div className="scene__pin">
         <div className="scene__txt">
-          <p className="scene__no reveal"><b>Step {s.n}</b><span>/ 04</span><span className="scene__bar"><i></i></span></p>
+          <p className="scene__no reveal"><b>{s.n}</b><span>/ 04</span><span className="scene__bar"><i></i></span></p>
           <h2 id={`h-${s.n}`} className="disp reveal">{s.h}</h2>
           <p className="scene__lead reveal">{s.t}</p>
         </div>
         <div className="scene__vis">
           <div className="dev dev--wide">
-            <div className="dev__bar"><i></i><i></i><i></i><span>Sample project · Kaapi House</span></div>
+            <div className="dev__bar"><i></i><i></i><i></i><span>Sample screen</span></div>
             <div className="dev__view"><img className={i === 3 ? 'pan pan--tall' : 'pan'} src={`/screens/${s.img}.webp`} alt={s.alt} width={s.w} height={s.hh} loading={i === 0 ? 'eager' : 'lazy'} /></div>
           </div>
         </div>
