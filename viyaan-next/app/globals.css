@@ -929,3 +929,15 @@ img[data-zoom]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4
 .chat__opts button:hover { background: #f2e8cf; }
 .chat__in { display: flex; gap: 8px; }
 .chat__in input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #d9cba5; font: inherit; }
+.chatpage { max-width: 620px; border: 1px solid #e3d2a6; border-radius: 16px; background: #fff; padding-top: 12px; }
+
+/* mobile: comfortable tap targets, no iOS zoom on inputs, chat sized for a phone */
+@media (max-width: 800px), (pointer: coarse) {
+  .foot a, .direct a, .next a, .svc__others a, .more { min-height: 44px; display: inline-flex; align-items: center; }
+  .foot__contact a, .foot div > a { padding: 8px 0; }
+  .prose a, .muted a { padding: 10px 2px; margin: -10px 0; }
+  .chat__in input, .chat__in button { min-height: 48px; font-size: 16px; }
+  .chat__log { max-height: 55svh; }
+  .chat__log p { max-width: 92%; font-size: 16px; }
+  .chat__opts button { font-size: 15px; }
+}

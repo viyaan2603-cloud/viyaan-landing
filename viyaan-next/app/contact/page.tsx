@@ -1,4 +1,3 @@
-import EnquiryForm from '@/components/EnquiryForm';
 import EnquiryChat from '@/components/EnquiryChat';
 import Logo from '@/components/Logo';
 import type { Metadata } from 'next';
@@ -40,11 +39,7 @@ export default function Page() {
 
     <section className="contact-form reveal" aria-labelledby="h-form">
       <h2 id="h-form" className="h-small">Get your free demo</h2>
-      <details className="chatpick">
-        <summary>Prefer to chat? Answer a few quick questions instead</summary>
-        <EnquiryChat />
-      </details>
-      <EnquiryForm />
+      <EnquiryChat />
     </section>
   </div>
 </main>
