@@ -14,7 +14,7 @@ export default function Page() {
   <header className="page__head">
     <p className="eyebrow"><i></i>Contact</p>
     <h1 className="disp">Tell us your idea. <em>See it in 7 days.</em></h1>
-    <p className="page__lead">Tell us your problem and your budget, and we’ll plan a solution that fits it. You get a prototype to preview and a written quote within 7 days. It’s free, and you decide afterwards.</p>
+    <p className="page__lead">Tell us your problem, and we’ll plan a solution that fits your business. You get a prototype to preview and a written quote within 7 days. It’s free, and you decide afterwards.</p>
   </header>
 
   <div className="contact-layout">

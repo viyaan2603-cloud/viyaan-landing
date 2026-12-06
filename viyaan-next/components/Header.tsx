@@ -10,14 +10,13 @@ export default function Header() {
     <span><b className="vn">Viyaan</b><small>Software &amp; AI Studio</small></span>
   </a>
   <nav className="menu" aria-label="Main">
-    <a href="/">Home</a>
     <a href="/services">Services</a>
+    <a href="/#process">How we work</a>
     <a href="/reviews">Reviews</a>
     <a href="/faq">FAQ</a>
-    <a href="/blog">Blog</a>
-    <a href="/contact">Contact</a>
   </nav>
   <div className="top__end">
+    <a className="btn btn--sm" href="/contact"><span>Free preview</span><i aria-hidden="true">→</i></a>
     <details className="mnav">
       <summary aria-label="Open menu"><span></span><span></span></summary>
       <nav aria-label="Main (phone)">
@@ -26,7 +25,6 @@ export default function Header() {
             <a href="/#process">How we work</a>
         <a href="/reviews">Reviews</a>
         <a href="/faq">FAQ</a>
-        <a href="/blog">Blog</a>
         <a href="/contact">Contact</a>
       </nav>
     </details>

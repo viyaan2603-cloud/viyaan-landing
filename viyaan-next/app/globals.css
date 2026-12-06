@@ -600,3 +600,16 @@ p, li { text-wrap: pretty; }
   .contact-form form, section.contact form { padding: 20px; background: #fff; border: 1px solid #efe6d0; border-radius: 24px; box-shadow: var(--shadow); }
   .faq__list { margin-top: 32px; }
 }
+
+/* ---------- simpler choices: one main action per screen ---------- */
+.textlink { align-self: center; padding: 8px 4px; font-size: 15px; color: var(--ivory); text-decoration: underline; text-decoration-color: var(--gold-soft); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.textlink:hover { color: var(--gold); }
+.actions { align-items: center; gap: 12px 24px; }
+.hero__caps { grid-column: 1 / -1; position: relative; z-index: 2; margin: 40px 0 0; padding: 22px 0 28px; border-top: 1px solid var(--w14); font-size: 14px; color: var(--muted); line-height: 1.9; }
+.hero__caps .more { padding: 0 0 0 16px; margin: 0; align-self: auto; white-space: nowrap; }
+.top__end .btn--sm { margin-right: 4px; }
+@media (max-width: 640px) {
+  .hero .actions { align-items: stretch; }
+  .hero .actions .textlink { align-self: center; }
+  .hero__caps { margin-top: 28px; padding: 18px 0 22px; font-size: 13.5px; }
+}

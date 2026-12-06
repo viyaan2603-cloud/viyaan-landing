@@ -11,11 +11,11 @@ export default function Footer() {
       <p className="foot__contact"><a href="https://wa.me/917339129828" rel="noopener" target="_blank">WhatsApp +91 73391 29828</a><a href="tel:+917339129828">Call +91 73391 29828</a><a href="mailto:viyaan2603@gmail.com">viyaan2603@gmail.com</a></p>
     </div>
     <div><h3>Services</h3><a href="/services#s-web">Websites &amp; growth</a><a href="/services#s-book">Booking systems</a><a href="/services#s-soft">Business software</a><a href="/services#s-ai">AI &amp; automation</a><a href="/services#s-ret">Retention systems</a><a href="/services#s-new">New products</a></div>
-    <div><h3>Studio</h3><a href="/#process">How we work</a><a href="/reviews">Client reviews</a><a href="/faq">FAQ</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/contact">Free preview</a></div>
+    <div><h3>Studio</h3><a href="/#process">How we work</a><a href="/reviews">Client reviews</a><a href="/faq">FAQ</a><a href="/blog">Blog</a><a href="/contact">Contact &amp; free preview</a></div>
     <div><h3>Legal</h3><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/cookies">Cookie policy</a><button type="button" className="linkbtn" data-cookie-settings="">Cookie settings</button></div>
   </div>
   <p className="word word--foot vn" aria-hidden="true">Viyaan</p>
-  <div className="foot__base"><span>© <span data-year="">2026</span> <span className="vn">Viyaan</span> Software &amp; AI Studio</span><span>Chidambaram, Tamil Nadu, India. Forms send your message through WhatsApp or email. This website does not store it.</span></div>
+  <div className="foot__base"><span>© <span data-year="">2026</span> <span className="vn">Viyaan</span> Software &amp; AI Studio</span><span>Chidambaram, Tamil Nadu, India. Your message goes by WhatsApp or email, and we keep a copy to reply to you.</span></div>
 </footer>
 
 <div className="consent" id="consent" role="dialog" aria-modal="false" aria-labelledby="consent-title" hidden>

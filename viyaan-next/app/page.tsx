@@ -24,7 +24,7 @@ export default function Page() {
         <p className="offer-line"><b>Free:</b> tell us your idea and get a prototype to preview and a written quote within 7 days.</p>
         <div className="actions">
           <a className="btn" href="/contact"><span>Got an idea? See it in 7 days</span><i aria-hidden="true">→</i></a>
-          <a className="btn btn--ghost" href="https://wa.me/917339129828?text=Hello%20Viyaan%2C%20I%27d%20like%20a%20free%20preview%20for%20my%20idea." target="_blank" rel="noopener"><span>Questions? Ask on WhatsApp</span><i aria-hidden="true">→</i></a>
+          <a className="textlink" href="https://wa.me/917339129828?text=Hello%20Viyaan%2C%20I%27d%20like%20a%20free%20preview%20for%20my%20idea." target="_blank" rel="noopener">or ask us on WhatsApp</a>
         </div>
       </div>
       <div className="hero__stage" aria-hidden="true">
@@ -39,14 +39,7 @@ export default function Page() {
         </div>
         <p className="stage__cap">Sample screens we designed</p>
       </div>
-      <nav className="hero__index" aria-label="Services">
-        <a href="/services#s-web"><b>01</b>Websites</a>
-        <a href="/services#s-book"><b>02</b>Booking systems</a>
-        <a href="/services#s-soft"><b>03</b>Business software</a>
-        <a href="/services#s-ai"><b>04</b>AI &amp; automation</a>
-        <a href="/services#s-ret"><b>05</b>Retention systems</a>
-        <a href="/services#s-new"><b>06</b>New products</a>
-      </nav>
+      <p className="hero__caps">Websites · Booking systems · Business software · AI &amp; automation · Retention systems · New products <a className="more" href="/services">See all services <i aria-hidden="true">→</i></a></p>
     </div>
     <p className="word vn" aria-hidden="true">Viyaan</p>
   </section>
@@ -99,7 +92,7 @@ export default function Page() {
     <div className="contact__copy reveal">
       <p className="eyebrow"><i></i>Contact</p>
       <h2 id="h-contact" className="disp">Get your <em>free preview.</em></h2>
-      <p>Tell us your problem and your budget, in a few lines. No technical words needed. We plan the solution to fit your budget, and you get a prototype to preview and a written quote within 7 days.</p>
+      <p>Tell us your problem in a few lines. No technical words needed. We plan the solution around your business, and you get a prototype to preview and a written quote within 7 days.</p>
       <ul className="direct">
         <li><span>WhatsApp</span><a href="https://wa.me/917339129828" target="_blank" rel="noopener">+91 73391 29828</a></li>
         <li><span>Call</span><a href="tel:+917339129828">+91 73391 29828</a></li>

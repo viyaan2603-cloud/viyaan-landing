@@ -25,7 +25,7 @@ export default function Page() {
 
     <h2>2. What we collect</h2>
     <ul>
-      <li><b>Enquiry form:</b> your name, your phone number and/or email, the service you’re interested in, your budget range (optional), your message, and whether you want tips and offers from us.</li>
+      <li><b>Enquiry form:</b> your name, your phone number and/or email, the service you’re interested in, your message, and whether you want tips and offers from us.</li>
       <li><b>Review form:</b> your name, your business and city (optional), the kind of project, your star rating and your review.</li>
       <li><b>Messages, calls and projects:</b> what you choose to tell us when you contact us or work with us, and the billing details needed to invoice you.</li>
     </ul>
