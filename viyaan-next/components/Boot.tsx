@@ -28,6 +28,21 @@ export default function Boot() {
     // fade-ins, scroll scenes, parallax and the progress line (see lib/legacy/scroll.js)
     import('@/lib/legacy/scroll').then((m) => { if (!cancelled) cleanups.push(m.startScroll({ calm, lite })); });
 
+    // Counts of key actions (no cookies, no personal data): see /api/track
+    once('track', () => {
+      const send = (e: string) => { try { navigator.sendBeacon('/api/track', JSON.stringify({ e, p: location.pathname })); } catch { /* counting is optional */ } };
+      send('view');
+      document.addEventListener('click', (ev) => {
+        const a = (ev.target as HTMLElement).closest?.('a, img[data-zoom]') as HTMLElement | null;
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (a.tagName === 'IMG') send('sample_open');
+        else if (href.startsWith('tel:')) send('call_click');
+        else if (href.includes('wa.me')) send('whatsapp_click');
+        else if (a.classList.contains('btn--demo') || a.dataset.track === 'demo_click') send('demo_click');
+      });
+    });
+
     // links such as "Need a website?" open the form with that need chosen
     once('need', () => {
       const select = document.querySelector<HTMLSelectElement>('select[name=need]');

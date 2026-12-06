@@ -20,6 +20,7 @@ export default function Page() {
 <main id="main" className="hww">
   <header className="page__head hww__head">
     <p className="eyebrow"><i></i>How we work</p>
+    <p className="hook">Before you hire anyone to build your software, ask them these four things.</p>
     <h1 className="disp">Wonder how <em>we work?</em></h1>
     <p className="page__lead">A good business solution is not a nicer screen. It is the logic underneath. Here is how we build it.</p>
     <p className="hww__cue" aria-hidden="true">Scroll <i>↓</i></p>
@@ -47,11 +48,39 @@ export default function Page() {
     </section>
   ))}
 
+  <section className="hww__roles" aria-labelledby="h-roles">
+    <h2 id="h-roles" className="disp svc__h2">What we do. <em>What we ask of you.</em></h2>
+    <div className="hww__cols">
+      <div className="reveal">
+        <h3 className="h-small">We do</h3>
+        <ul className="svc__list">
+          <li>Write down your real rules and build the solution on them</li>
+          <li>Show you a working prototype and a written quote within 7 days</li>
+          <li>Show a working demo every week while we build</li>
+          <li>Launch it, train your team, and keep your data private</li>
+        </ul>
+      </div>
+      <div className="reveal">
+        <h3 className="h-small">We ask of you</h3>
+        <ul className="svc__list">
+          <li>A few lines about your business and what slows it down</li>
+          <li>Your real rules: prices, timings, what happens on a cancellation</li>
+          <li>Ten minutes a week to try the demo and tell us what to change</li>
+          <li>Your logo, photos and wording, if you have them</li>
+        </ul>
+      </div>
+    </div>
+    <p className="svc__more reveal"><a className="more" href="/services/websites">See what we build <i aria-hidden="true">→</i></a></p>
+  </section>
+
   <section className="finale" aria-labelledby="h-fin">
     <div className="finale__card reveal">
       <Wordmark className="wm--fin" />
       <h2 id="h-fin" className="disp">Ready to see <em>yours?</em></h2>
       <p>Tell us your idea. In 7 days you get a prototype to preview and a written quote. It’s free, and you decide afterwards.</p>
+      <div className="finale__actions">
+        <a className="btn btn--demo" href="/contact" data-track="demo_click"><span>Get your free demo</span><i aria-hidden="true">→</i></a>
+      </div>
     </div>
   </section>
   <ZoomLayer />

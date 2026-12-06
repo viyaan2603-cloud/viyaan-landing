@@ -68,6 +68,7 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="The problem" />
+        <p className="hook reveal">Last week, how many enquiries did you lose without even knowing?</p>
         <p className="eyebrow reveal"><i></i>Why businesses call us</p>
         <h2 id="h-s0" className="disp reveal">Customers reach you <em>everywhere.</em></h2>
         <p className="scene__lead reveal">WhatsApp, Instagram, missed calls, notebooks, a spreadsheet nobody trusts. Enquiries get lost between them, and lost enquiries are lost money.</p>
@@ -87,9 +88,11 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="Service 1" b="/ 5" />
+        <p className="hook reveal">Your next customer is searching right now. What do they find?</p>
         <p className="eyebrow reveal"><i></i>Websites</p>
         <h2 id="h-s1" className="disp reveal">A website that <em>brings customers.</em></h2>
         <p className="scene__lead reveal">Fast on a phone, easy to find on Google, and built so a visitor can order, book or call in two taps.</p>
+        <p className="reveal"><a className="more" href="/services/websites">See how it works <i aria-hidden="true">→</i></a></p>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -106,9 +109,11 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="Service 2" b="/ 5" />
+        <p className="hook reveal">How many times today did you type “yes, 7 PM is free”?</p>
         <p className="eyebrow reveal"><i></i>Booking systems</p>
         <h2 id="h-s2" className="disp reveal">Bookings that <em>run themselves.</em></h2>
         <p className="scene__lead reveal">Customers see the free slots, book and pay an advance online. A WhatsApp reminder goes out before they arrive. For turfs, clinics, salons and studios.</p>
+        <p className="reveal"><a className="more" href="/services/booking-systems">See how it works <i aria-hidden="true">→</i></a></p>
       </div>
       <div className="scene__vis">
         <img decoding="async" data-zoom="" tabIndex={0} className="vis-phone" src="/screens/booking-phone.webp" alt="Sample turf booking app: pick a day and a time, then pay a small advance to hold the slot" width="1290" height="2796" />
@@ -124,9 +129,11 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="Service 3" b="/ 5" />
+        <p className="hook reveal">Right now, can you say exactly who needs a call back today?</p>
         <p className="eyebrow reveal"><i></i>Business software</p>
         <h2 id="h-s3" className="disp reveal">Software for <em>your day.</em></h2>
         <p className="scene__lead reveal">Enquiries, customers, bookings, bills and GST in one screen your team actually uses. Built around how you work, not the other way round.</p>
+        <p className="reveal"><a className="more" href="/services/business-software">See how it works <i aria-hidden="true">→</i></a></p>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -144,9 +151,11 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="Service 4" b="/ 5" />
+        <p className="hook reveal">It is 11 PM. A customer asks if you are open. Who answers?</p>
         <p className="eyebrow reveal"><i></i>AI &amp; automation</p>
         <h2 id="h-s4" className="disp reveal">Answers in seconds, <em>day and night.</em></h2>
         <p className="scene__lead reveal">An assistant on WhatsApp answers the questions you answer fifty times a day, takes the booking, and tells your staff. You step in only when it matters.</p>
+        <p className="reveal"><a className="more" href="/services/ai-automation">See how it works <i aria-hidden="true">→</i></a></p>
       </div>
       <div className="scene__vis">
         <img decoding="async" data-zoom="" tabIndex={0} className="vis-phone" src="/screens/chat-phone.webp" alt="Sample WhatsApp assistant booking a table for four at 8 PM and notifying the staff" width="1290" height="2796" />
@@ -161,9 +170,11 @@ export default function Page() {
     <div className="scene__pin">
       <div className="scene__txt">
         <No a="Service 5" b="/ 5" />
+        <p className="hook reveal">Your best customers already know you. When did you last hear from them?</p>
         <p className="eyebrow reveal"><i></i>Retention</p>
         <h2 id="h-s5" className="disp reveal">Customers who <em>come back.</em></h2>
         <p className="scene__lead reveal">Renewal reminders, win-back messages and review requests go out on their own, so a one-time customer becomes a regular.</p>
+        <p className="reveal"><a className="more" href="/services/customer-retention">See how it works <i aria-hidden="true">→</i></a></p>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -180,6 +191,7 @@ export default function Page() {
   <section className="work" id="work" data-scene aria-labelledby="h-work">
     <div className="work__pin">
       <div className="work__head">
+        <p className="hook reveal">Do not take our word for it. Look at the screens.</p>
         <p className="eyebrow reveal"><i></i>Our work</p>
         <h2 id="h-work" className="disp reveal">Real screens, <em>start to finish.</em></h2>
         <p className="reveal">These are samples for a few kinds of business. They show the quality, not the limit: yours would look like this, built around your business.</p>
@@ -221,6 +233,9 @@ export default function Page() {
       <Wordmark className="wm--fin" />
       <h2 id="h-fin" className="disp">Your idea, on screen <em>in 7 days.</em></h2>
       <p>Tell us what you need. You get a prototype to preview and a written quote within 7 days. It’s free, and you decide afterwards.</p>
+      <div className="finale__actions">
+        <a className="btn btn--demo" href="/contact" data-track="demo_click"><span>Get your free demo</span><i aria-hidden="true">→</i></a>
+      </div>
     </div>
   </section>
   <ZoomLayer />
