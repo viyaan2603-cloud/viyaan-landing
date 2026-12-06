@@ -1,5 +1,6 @@
-// The enquiry and review forms. Nothing is sent to a server: the visitor's own WhatsApp or email app opens
-// with the message written out, and they press send there.
+// The enquiry and review forms. The visitor's own WhatsApp or email app opens with the message written out, and
+// they press send there. The enquiry form also saves a copy to our private database (see /api/enquiry), after the
+// visitor ticks the privacy box. The review form saves nothing.
 import { contact } from './config.js';
 
 const wa = (contact.whatsapp || '').replace(/\D/g, '');
@@ -98,6 +99,13 @@ function setupEnquiry(form) {
     ]
     .filter((l) => l !== null).join('\n');
     lockButtons(form);
+    // Save a copy for the Viyaan admin app. This never blocks or replaces WhatsApp or email.
+    try {
+      fetch('/api/enquiry', {
+        method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, email, need, budget, message, marketing: f.updates.checked, consent: true, website: f.website?.value || '' }),
+      }).catch(() => {});
+    } catch { /* the message still opens below */ }
     if (send(e.submitter?.value, 'Enquiry from ' + name, text, note)) forget();
   });
 }

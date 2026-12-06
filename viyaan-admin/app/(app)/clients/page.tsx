@@ -1,0 +1,33 @@
+import { addClient, deleteClient } from '@/app/actions';
+import { requireAdmin } from '@/lib/auth';
+import { day } from '@/lib/format';
+
+export const metadata = { title: 'Clients' };
+
+export default async function Clients() {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from('clients').select('id,created_at,name,business,phone,email').order('created_at', { ascending: false }).limit(300);
+  return (
+    <main className="t-crm">
+      <header className="pagehead"><h1>Clients</h1><p className="muted">People and businesses you work for.</p></header>
+      {!data?.length ? <p className="empty">No clients yet. Mark an enquiry as hired, or add one below.</p> : (
+        <table className="list">
+          <thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Since</th><th><span className="sr">Remove</span></th></tr></thead>
+          <tbody>{data.map((c) => (
+            <tr key={c.id} id={'c' + c.id}>
+              <td>{c.name}</td><td>{c.business ?? '—'}</td><td>{c.phone ?? '—'}</td><td>{c.email ?? '—'}</td><td>{day(c.created_at)}</td>
+              <td><form action={deleteClient}><input type="hidden" name="id" value={c.id} /><button className="link danger" aria-label={'Delete ' + c.name}>Delete</button></form></td>
+            </tr>))}</tbody>
+        </table>
+      )}
+      <h2>Add a client</h2>
+      <form action={addClient} className="grid4">
+        <label>Name<input name="name" required maxLength={120} /></label>
+        <label>Business<input name="business" maxLength={160} /></label>
+        <label>Phone<input name="phone" type="tel" maxLength={30} /></label>
+        <label>Email<input name="email" type="email" maxLength={200} /></label>
+        <button className="btn">Add client</button>
+      </form>
+    </main>
+  );
+}

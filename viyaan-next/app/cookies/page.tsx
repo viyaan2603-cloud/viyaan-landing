@@ -19,7 +19,7 @@ export default function Page() {
     <p>Cookies are small files a website saves in your browser. This page lists everything this website saves in your browser, and why.</p>
 
     <h2>What we use today</h2>
-    <p><b>No cookies, no analytics and no advertising trackers.</b> Our fonts and images come from our own website, so visiting it doesn’t contact Google, Meta or any other company. The only things saved in your browser are these:</p>
+    <p><b>No cookies and no advertising trackers.</b> Our fonts and images come from our own website, so visiting it doesn’t contact Google, Meta or any other company. The only things saved in your browser are these:</p>
     <div className="table-wrap">
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead>
@@ -31,8 +31,11 @@ export default function Page() {
     </div>
     <p>None of these leave your device, and we can’t read them.</p>
 
+    <h2>Visit counts</h2>
+    <p>When we switch it on, we use Cloudflare Web Analytics to count visits and page views and to measure how fast pages load. It sets no cookies and stores nothing in your browser. We use only the totals.</p>
+
     <h2>Optional cookies</h2>
-    <p>We may later use analytics, to count visits to each page, or advertising measurement, to see whether our Google or Meta ads work. If we do:</p>
+    <p>We may later use advertising measurement, to see whether our Google or Meta ads work. If we do:</p>
     <ul>
       <li>they will stay off until you say yes in the cookie banner;</li>
       <li>saying no will be as easy as saying yes, and the site will work exactly the same;</li>

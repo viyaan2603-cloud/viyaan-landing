@@ -1,0 +1,52 @@
+import { addProject } from '@/app/actions';
+import { requireAdmin } from '@/lib/auth';
+import { day, inr, PROJECT_STATUS } from '@/lib/format';
+
+export const metadata = { title: 'Projects' };
+
+export default async function Projects({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+  const { supabase } = await requireAdmin();
+  const { s } = await searchParams;
+  const filter = s && PROJECT_STATUS[s] ? s : '';
+  const [{ data: all }, { data: clients }, { data: tasks }] = await Promise.all([
+    supabase.from('projects').select('id,name,status,quote_amount,due_date,client_id').order('created_at', { ascending: false }),
+    supabase.from('clients').select('id,name').order('name'),
+    supabase.from('tasks').select('project_id,status'),
+  ]);
+  const list = (all ?? []).filter((p) => !filter || p.status === filter);
+  const cname = new Map((clients ?? []).map((c) => [c.id, c.name]));
+  const total = all?.length ?? 0;
+  const n = (st: string) => (all ?? []).filter((p) => p.status === st).length;
+  const progress = (id: string) => { const t = (tasks ?? []).filter((x) => x.project_id === id); return t.length ? Math.round((t.filter((x) => x.status === 'done').length / t.length) * 100) : 0; };
+  return (
+    <main className="t-pm">
+      <header className="pagehead"><h1>Projects</h1><p className="muted">Everything you are building, in one calm place.</p></header>
+      <section className="figs" aria-label="Summary">
+        <a className="fig green" href="/projects"><h2>Total projects</h2><p className="big">{total}</p></a>
+        <a className="fig" href="/projects?s=done"><h2>Finished</h2><p className="big">{n('done')}</p></a>
+        <a className="fig" href="/projects?s=running"><h2>Running</h2><p className="big">{n('running')}</p></a>
+        <a className="fig" href="/projects?s=pending"><h2>Pending</h2><p className="big">{n('pending')}</p></a>
+      </section>
+      {!list.length ? <p className="empty">No projects{filter ? ' with this status' : ' yet'}. Add your first below.</p> : (
+        <table className="list">
+          <thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Tasks done</th><th>Quote</th><th>Due</th></tr></thead>
+          <tbody>{list.map((p) => (
+            <tr key={p.id}>
+              <td><a href={`/projects/${p.id}`}>{p.name}</a></td>
+              <td>{p.client_id ? cname.get(p.client_id) ?? '—' : '—'}</td>
+              <td><span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></td>
+              <td>{progress(p.id)}%</td><td>{inr(p.quote_amount)}</td><td>{day(p.due_date)}</td>
+            </tr>))}</tbody>
+        </table>
+      )}
+      <h2>Add a project</h2>
+      <form action={addProject} className="grid4">
+        <label>Project name<input name="name" required maxLength={160} /></label>
+        <label>Client<select name="client_id" defaultValue=""><option value="">No client yet</option>{(clients ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Agreed price (₹)<input name="quote_amount" inputMode="numeric" placeholder="0" /></label>
+        <label>Due date<input name="due_date" type="date" /></label>
+        <button className="btn dark">Add project</button>
+      </form>
+    </main>
+  );
+}

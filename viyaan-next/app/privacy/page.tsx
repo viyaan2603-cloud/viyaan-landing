@@ -30,10 +30,10 @@ export default function Page() {
       <li><b>Messages, calls and projects:</b> what you choose to tell us when you contact us or work with us, and the billing details needed to invoice you.</li>
     </ul>
     <p>We don’t ask for more than we need. Please don’t send us passwords, bank or card details, or health information through the forms.</p>
-    <p><b>What the website itself collects:</b> nothing, at present. It sets no cookies and runs no analytics or advertising tools. See the <a href="/cookies">cookie policy</a>. The website is hosted on Cloudflare, which may keep short technical logs (such as IP addresses) to keep the site secure and working.</p>
+    <p><b>What the website itself collects:</b> no cookies and no advertising tools. When we switch it on, we use Cloudflare Web Analytics to count visits and page views, and how fast pages load. It sets no cookies, doesn’t follow you across other websites, and doesn’t build a profile of you. See the <a href="/cookies">cookie policy</a>. The website is hosted on Cloudflare, which may keep short technical logs (such as IP addresses) to keep the site secure and working.</p>
 
     <h2>3. How the forms work</h2>
-    <p>The forms don’t save anything on this website. When you press send, your own WhatsApp or email app opens with your message written out, and nothing reaches us until you send it there. Your message is then handled by WhatsApp (Meta Platforms) or by your email provider and ours (Google Gmail), under their own privacy policies.</p>
+    <p>When you press send on the enquiry form, two things happen. Your own WhatsApp or email app opens with your message written out, and you send it from there. And, once you have ticked the privacy box, we save a copy of your enquiry (name, phone or email, what you need, budget range, message, and whether you want tips and offers) in our private database, so we can reply and keep a record. Your WhatsApp or email message is handled by WhatsApp (Meta Platforms) or by your email provider and ours (Google Gmail), under their own privacy policies. The review form saves nothing on this website.</p>
 
     <h2>4. Why we use your data</h2>
     <ul>
@@ -48,7 +48,7 @@ export default function Page() {
     <h2>5. Who we share it with</h2>
     <p>We never sell your data or share it for other companies’ marketing. We share it only with:</p>
     <ul>
-      <li>the services that carry or store our messages: WhatsApp (Meta), Gmail (Google) and Cloudflare, which hosts this website;</li>
+      <li>the services that carry or store our messages and records: WhatsApp (Meta), Gmail (Google), Supabase, which hosts our private database, and Cloudflare, which hosts this website;</li>
       <li>authorities, when the law requires us to.</li>
     </ul>
     <p>Some of these providers may store data outside India, as Indian law allows.</p>

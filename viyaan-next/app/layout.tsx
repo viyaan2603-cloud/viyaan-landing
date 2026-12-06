@@ -56,6 +56,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Footer />
         <Boot />
+        {process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN && (
+          // Cloudflare Web Analytics: cookieless. Switched on only when the token is set (after hosting).
+          <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN })} />
+        )}
       </body>
     </html>
   );
