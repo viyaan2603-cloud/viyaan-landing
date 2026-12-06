@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { advance, greeting, type State } from '@/lib/chatflow';
+import { advance, greeting, toEnquiry, type State } from '@/lib/chatflow';
 import { notifyOwner } from '@/lib/notify';
 
 // The Telegram enquiry bot. Telegram calls this address for every message sent to the bot (a "webhook").
@@ -40,13 +40,13 @@ export async function POST(req: Request) {
 
   if (turn.finished) {
     const d = turn.state.data;
-    const user = m.from?.username ? `\n\n(Sent through the Telegram bot by @${m.from.username})` : '\n\n(Sent through the Telegram bot)';
+    const e = toEnquiry(d, 'the Telegram bot' + (m.from?.username ? ' by @' + m.from.username : ''));
     const res = await sb('enquiries', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({
-      name: d.name, phone: d.phone ?? null, email: d.email ?? null, need: d.need ?? null, message: (d.message || '') + user, consent_at: new Date().toISOString(), marketing_ok: false }) }).catch(() => null);
+      name: e.name, phone: e.phone || null, email: e.email || null, need: e.need || null, budget: e.budget || null, message: e.message, consent_at: new Date().toISOString(), marketing_ok: false }) }).catch(() => null);
     if (!res?.ok) { await send(chat, 'Sorry, we could not save that just now. Please try again in a few minutes, or message +91 73391 29828.'); return NextResponse.json({ ok: true }); }
     const saved = (await res.json().catch(() => null)) as { id?: string }[] | null;
     const admin = (process.env.ADMIN_URL || '').replace(/\/$/, '');
-    await notifyOwner(['New enquiry from the Telegram bot', `Name: ${d.name}`, `Needs: ${d.need}`, d.phone ? `Phone: ${d.phone}` : '', d.email ? `Email: ${d.email}` : '', `Message: ${(d.message || '').slice(0, 400)}`, admin && saved?.[0]?.id ? `Open: ${admin}/enquiries/${saved[0].id}` : ''].filter(Boolean).join('\n'));
+    await notifyOwner(['New enquiry from the Telegram bot', `Name: ${d.name}`, `Business: ${d.biz}`, `Needs: ${d.need}`, d.budget ? `Budget: ${d.budget}` : '', d.phone ? `Phone: ${d.phone}` : '', d.email ? `Email: ${d.email}` : '', `Brief: ${e.message.slice(0, 600)}`, admin && saved?.[0]?.id ? `Open: ${admin}/enquiries/${saved[0].id}` : ''].filter(Boolean).join('\n'));
     await sb(`bot_sessions?chat_id=eq.${chat}`, { method: 'DELETE' }).catch(() => null);
   } else {
     await sb('bot_sessions?on_conflict=chat_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ chat_id: chat, step: turn.state.step, data: turn.state.data, updated_at: new Date().toISOString() }) }).catch(() => null);

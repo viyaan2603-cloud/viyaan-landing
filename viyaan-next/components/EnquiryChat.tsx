@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { advance, greeting, type State } from '@/lib/chatflow';
+import { advance, greeting, toEnquiry, type State } from '@/lib/chatflow';
 
 // A short guided chat that does the same job as the enquiry form. No AI: fixed questions, checked answers.
 // It saves through the same /api/enquiry route as the form, so the owner gets the same alert and admin record.
@@ -33,7 +33,7 @@ export default function EnquiryChat() {
       const d = turn.state.data;
       let ok = false;
       try {
-        const r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: d.name, phone: d.phone || '', email: d.email || '', need: d.need, message: (d.message || '') + '\n\n(Sent through the website chat)', consent: true, marketing: false, website: '' }) });
+        const r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...toEnquiry(d, 'the website chat'), consent: true, marketing: false, website: '' }) });
         ok = r.ok;
       } catch { /* shown below */ }
       if (!ok) { setBusy(false); setMsgs((m) => [...m, { from: 'bot', text: 'Sorry, that did not send. Please tap “I agree” again, or message us on WhatsApp at +91 73391 29828.' }]); setOpts(['I agree']); return; }
