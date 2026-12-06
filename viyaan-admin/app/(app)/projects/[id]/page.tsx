@@ -17,6 +17,9 @@ export default async function Project({ params }: { params: Promise<{ id: string
   ]);
   const paid = (pays ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const due = Math.max(0, Number(p.quote_amount) - paid);
+  const order = Object.keys(TASK_STATUS);
+  const pct = Number(p.quote_amount) > 0 ? Math.min(100, Math.round((paid / Number(p.quote_amount)) * 100)) : 0;
+  const tdone = (tasks ?? []).filter((t) => t.status === 'done').length;
   return (
     <main>
       <p><a href="/projects">← All projects</a></p>
@@ -38,12 +41,11 @@ export default async function Project({ params }: { params: Promise<{ id: string
                 <div key={t.id} className="task">
                   <p>{t.title}</p>
                   {t.due_date && <p className="muted small">Due {day(t.due_date)}</p>}
-                  <form action={moveTask} className="row">
-                    <input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} />
-                    <select name="status" aria-label={"Move "+t.title+" to"} defaultValue={t.status}>{Object.entries(TASK_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-                    <button className="link">Move</button>
-                  </form>
-                  <form action={deleteTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} /><button className="link danger" aria-label={'Delete task ' + t.title}>Delete</button></form>
+                  <div className="tactions">
+                    {order.indexOf(st) > 0 && <form action={moveTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} /><button className="chip" name="status" value={order[order.indexOf(st) - 1]} aria-label={`Move ${t.title} back to ${TASK_STATUS[order[order.indexOf(st) - 1]]}`}>← {TASK_STATUS[order[order.indexOf(st) - 1]]}</button></form>}
+                    {order.indexOf(st) < order.length - 1 && <form action={moveTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} /><button className="chip go" name="status" value={order[order.indexOf(st) + 1]} aria-label={`Move ${t.title} on to ${TASK_STATUS[order[order.indexOf(st) + 1]]}`}>{TASK_STATUS[order[order.indexOf(st) + 1]]} →</button></form>}
+                    <form action={deleteTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} /><button className="chip del" aria-label={'Delete task ' + t.title}>Delete</button></form>
+                  </div>
                 </div>))}
               {!col.length && <p className="muted small">Nothing here.</p>}
             </section>);
@@ -57,7 +59,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
       </form>
 
       <h2>Money</h2>
-      <p>Agreed {inr(p.quote_amount)} · received {inr(paid)} · <b>due {inr(due)}</b></p>
+      <div className="panel money"><div className="mrow"><div><span className="muted small">Agreed</span><b>{inr(p.quote_amount)}</b></div><div><span className="muted small">Received</span><b>{inr(paid)}</b></div><div><span className="muted small">Still due</span><b>{inr(due)}</b></div></div><div className="progress" role="progressbar" aria-label="Paid so far" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: pct + '%' }} /></div><span className="muted small">{pct}% paid · {tdone} of {(tasks ?? []).length} tasks done</span></div>
       {!!pays?.length && (
         <table className="list">
           <thead><tr><th>Date</th><th>Amount</th><th>Note</th><th><span className="sr">Remove</span></th></tr></thead>

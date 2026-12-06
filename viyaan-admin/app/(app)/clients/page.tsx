@@ -15,7 +15,7 @@ export default async function Clients() {
           <thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Since</th><th><span className="sr">Remove</span></th></tr></thead>
           <tbody>{data.map((c) => (
             <tr key={c.id} id={'c' + c.id}>
-              <td>{c.name}</td><td>{c.business ?? '—'}</td><td>{c.phone ?? '—'}</td><td>{c.email ?? '—'}</td><td>{day(c.created_at)}</td>
+              <td><div className="who-cell"><span className="avatar" aria-hidden="true">{c.name.replace(/^DEMO /, '').trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join('').toUpperCase()}</span><div><b>{c.name}</b><small>{c.business ?? ''}</small></div></div></td><td>{c.business ?? '—'}</td><td>{c.phone ? <a href={'tel:' + c.phone}>{c.phone}</a> : '—'}</td><td>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : '—'}</td><td>{day(c.created_at)}</td>
               <td><form action={deleteClient}><input type="hidden" name="id" value={c.id} /><button className="link danger" aria-label={'Delete ' + c.name}>Delete</button></form></td>
             </tr>))}</tbody>
         </table>

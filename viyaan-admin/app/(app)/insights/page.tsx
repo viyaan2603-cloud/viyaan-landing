@@ -37,7 +37,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       <h2>Enquiries over time</h2>
       {!series.length ? <p className="empty">Nothing in this period yet.</p> : (
         <ol className="bars" aria-label="Enquiries over time">{series.map(([k, v]) => (
-          <li key={k}><span className="bar" style={{ height: `${Math.max(6, (v / max) * 100)}%` }} /><b>{v}</b><span className="muted small">{k}</span></li>))}</ol>)}
+          <li key={k}><span className="bar" style={{ height: `${Math.max(6, (v / max) * 100)}%` }} /><b>{v}</b><span className="muted small">{new Date(k.length === 7 ? k + '-01' : k).toLocaleDateString('en-IN', k.length === 7 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })}</span></li>))}</ol>)}
       <h2>What they asked for</h2>
       {!needs.length ? <p className="empty">Nothing in this period yet.</p> : (
         <table className="list"><thead><tr><th>Service</th><th>Enquiries</th></tr></thead><tbody>{needs.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table>)}
