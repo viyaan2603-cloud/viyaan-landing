@@ -4,14 +4,14 @@
 export default function Wordmark({ className = '' }: { className?: string }) {
   const font = { fontFamily: 'var(--f-brand), Outfit, sans-serif', fontWeight: 700 } as const;
   return (
-    <svg className={`wm ${className}`} viewBox="-2 -82 332 120" role="img" aria-label="Viyaan, Software and AI Studio" xmlns="http://www.w3.org/2000/svg">
+    <svg className={`wm ${className}`} viewBox="-2 -82 332 124" role="img" aria-label="Viyaan, Software and AI Studio" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="wm-g" gradientUnits="userSpaceOnUse" x1="0" y1="-76" x2="0" y2="30">
           <stop offset="0" stopColor="#f3e6c2" />
           <stop offset=".5" stopColor="#d8bd80" />
           <stop offset="1" stopColor="#b59250" />
         </linearGradient>
-        <filter id="wm-grain" x="-2%" y="-2%" width="104%" height="104%">
+        <filter id="wm-grain" filterUnits="userSpaceOnUse" x="-10" y="-90" width="352" height="140">
           <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4" result="n" />
           <feColorMatrix in="n" type="matrix" values="0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .5 0" result="g" />
           <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
