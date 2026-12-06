@@ -28,3 +28,10 @@ Private CRM, project management and content app for Viyaan. It is separate from 
 ## Deploy
 
 Not set up yet. It needs its own address, such as `admin.<your domain>`, behind sign-in. The public site and this app are built and deployed separately.
+
+## Phone alerts and reminders
+
+- **New enquiry**: the website sends a Telegram message the moment an enquiry is saved (needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` in both apps).
+- **Reminders**: `GET/POST /api/cron/reminders` with header `Authorization: Bearer <CRON_SECRET>`. It messages you about enquiries still "New" after 15 minutes and again after 2 hours, and about projects due within 2 days or overdue. Each reminder is recorded in `alert_log`, so it is sent once.
+- Needs `CRON_SECRET` (32+ characters), `SUPABASE_SERVICE_ROLE_KEY`, and the migration `supabase/migrations/0002_alert_log.sql`.
+- Something must call the route every 5 minutes once the admin is hosted (a Cloudflare cron trigger or a free pinger that can send a header). Nothing calls it from a laptop on its own.
