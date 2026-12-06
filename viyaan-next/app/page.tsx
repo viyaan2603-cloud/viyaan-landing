@@ -1,5 +1,4 @@
 import EnquiryForm from '@/components/EnquiryForm';
-import Logo from '@/components/Logo';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -28,7 +27,18 @@ export default function Page() {
           <a className="btn btn--ghost" href="https://wa.me/917339129828?text=Hello%20Viyaan%2C%20I%27d%20like%20a%20free%20preview%20for%20my%20idea." target="_blank" rel="noopener"><span>Questions? Ask on WhatsApp</span><i aria-hidden="true">→</i></a>
         </div>
       </div>
-      <div className="hero__mark" id="mark" aria-hidden="true"><Logo className="hero__flat" /></div>
+      <div className="hero__stage" aria-hidden="true">
+        <div className="stage__win">
+          <div className="stage__bar"><i></i><i></i><i></i><span>kaapihouse.in</span></div>
+          <img src="/screens/cafe-desktop.webp" alt="" width="2400" height="2340" fetchPriority="high" />
+        </div>
+        <div className="stage__phone"><img src="/screens/booking-phone.webp" alt="" width="860" height="1864" /></div>
+        <div className="stage__note">
+          <span className="stage__av">RK</span>
+          <div><b>New enquiry · 2 min ago</b><p>Ravi Kumar: wedding party of 40 on 21 Dec. Wants a quote.</p></div>
+        </div>
+        <p className="stage__cap">Sample screens we designed</p>
+      </div>
       <nav className="hero__index" aria-label="Services">
         <a href="/services#s-web"><b>01</b>Websites</a>
         <a href="/services#s-book"><b>02</b>Booking systems</a>

@@ -552,3 +552,27 @@ p, li { text-wrap: pretty; }
 ::-webkit-scrollbar { width: 12px; }
 ::-webkit-scrollbar-thumb { background: #d8ccae; border-radius: 12px; border: 3px solid var(--bg); }
 @media (prefers-reduced-motion: reduce) { .card:hover .card__shot, .step:hover figure { transform: none; } }
+
+/* ---------- hero: real product screens instead of a logo ---------- */
+.hero__stage { position: relative; z-index: 1; align-self: center; width: 100%; max-width: 640px; justify-self: end; aspect-ratio: 1 / .9; margin-bottom: 28px; }
+.stage__win { position: absolute; left: 0; top: 4%; width: 84%; aspect-ratio: 16 / 11.5; border-radius: 16px; overflow: hidden; background: #f6efdd; box-shadow: var(--shadow-lg), 0 0 0 1px #e3d2a6; display: flex; flex-direction: column; }
+.stage__win img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: top center; }
+.stage__bar { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 30px; flex: none; background: #efe6d0; border-bottom: 1px solid #e3d2a6; }
+.stage__bar i { width: 9px; height: 9px; border-radius: 50%; background: #d8ccae; }
+.stage__bar span { margin-left: 12px; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.stage__phone { position: absolute; right: 0; bottom: 0; width: 30%; aspect-ratio: 860 / 1864; border-radius: 9% / 4.2%; overflow: hidden; background: #0e0f11; border: 5px solid #232427; box-shadow: var(--shadow-lg); transform: rotate(3deg); }
+.stage__phone img { width: 100%; height: 100%; object-fit: cover; }
+.stage__note { position: absolute; left: -6%; bottom: 8%; width: 52%; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.94); box-shadow: var(--shadow-lg); border: 1px solid #e9e0cb; }
+.stage__av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #e9d29c; color: #232427; font-size: 12px; font-weight: 700; }
+.stage__note b { display: block; font-size: 12px; color: var(--gold); letter-spacing: .02em; }
+.stage__note p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ivory); }
+.stage__cap { position: absolute; left: 0; bottom: -26px; margin: 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 980px) { .hero__stage { justify-self: center; max-width: 560px; margin: 8px auto 36px; } }
+@media (max-width: 640px) {
+  .hero__stage { aspect-ratio: 1 / .98; margin: 4px 0 34px; }
+  .stage__win { width: 88%; top: 2%; }
+  .stage__phone { width: 34%; border-width: 4px; }
+  .stage__note { left: 0; bottom: 4%; width: 62%; padding: 10px 12px; }
+  .stage__note p { font-size: 12px; }
+  .stage__av { width: 30px; height: 30px; font-size: 11px; }
+}

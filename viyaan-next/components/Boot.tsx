@@ -7,7 +7,7 @@ function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
 
-// Wires up the page after it loads: menu, fade-ins, forms, cookie panel, the 3D V and the services carousel.
+// Wires up the page after it loads: menu, fade-ins, forms, cookie panel, and the 3D services carousel.
 // Pages are normal links (a full page load each time), so one-time setup is marked on <html> and never doubled
 // (React Strict Mode runs effects twice in development). Anything that creates 3D objects is torn down on cleanup.
 export default function Boot() {
@@ -49,16 +49,6 @@ export default function Boot() {
       if (opt) select.value = opt.value;
     });
 
-    // the gold V in 3D (home page)
-    const mark = document.getElementById('mark');
-    if (mark && hasWebGL()) {
-      const start = () => import('@/lib/legacy/hero').then((m) => m.startMark(mark, { calm, lite })).then((stop) => {
-        if (cancelled) stop(); else { cleanups.push(stop); root.classList.add('gl'); }
-      }).catch((err) => console.error('Viyaan 3D:', err));
-      if ('requestIdleCallback' in window) { const id = requestIdleCallback(start, { timeout: 1200 }); cleanups.push(() => cancelIdleCallback(id)); }
-      else { const id = globalThis.setTimeout(start, 300); cleanups.push(() => clearTimeout(id)); }
-    }
-
     // the services carousel (services page)
     const svc = document.querySelector('[data-services]');
     if (svc && hasWebGL()) {
@@ -71,7 +61,7 @@ export default function Boot() {
     once('forms', setupForms);
     once('consent', setupConsent);
 
-    return () => { cancelled = true; cleanups.splice(0).forEach((fn) => fn()); root.classList.remove('gl'); };
+    return () => { cancelled = true; cleanups.splice(0).forEach((fn) => fn()); };
   }, []);
   return null;
 }
