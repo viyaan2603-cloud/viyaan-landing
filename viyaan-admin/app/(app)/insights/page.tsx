@@ -17,6 +17,16 @@ export default async function Insights({ searchParams }: { searchParams: Promise
   ]);
   const income = (payRows ?? []).reduce((a, r) => a + Number(r.amount), 0);
   const spentAll = (expRows ?? []).reduce((a, r) => a + Number(r.amount), 0);
+  const EV = ['view', 'demo_click', 'call_click', 'whatsapp_click', 'sample_open'] as const;
+  const [counts5, { data: viewRows }] = await Promise.all([
+    Promise.all(EV.map((e) => supabase.from('site_events').select('id', { count: 'exact', head: true }).eq('event', e).gte('created_at', since.toISOString()))),
+    supabase.from('site_events').select('path').eq('event', 'view').gte('created_at', since.toISOString()).limit(20000),
+  ]);
+  const ev = Object.fromEntries(EV.map((e, i) => [e, counts5[i].count ?? 0])) as Record<(typeof EV)[number], number>;
+  const byPage = new Map<string, number>();
+  (viewRows ?? []).forEach((r) => byPage.set(r.path, (byPage.get(r.path) ?? 0) + 1));
+  const topPages = [...byPage.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const demoRate = ev.view ? ((ev.demo_click / ev.view) * 100).toFixed(1) + '%' : '—';
   const { data } = await supabase.from('enquiries').select('created_at,status,need').gte('created_at', since.toISOString()).limit(5000);
   const rows = data ?? [];
   const won = rows.filter((r) => r.status === 'won').length;
@@ -33,7 +43,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
   const max = Math.max(1, ...series.map((s) => s[1]));
   return (
     <main>
-      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Insights</h1><p className="muted">Counts from your own enquiries. Visitor numbers come from Cloudflare Web Analytics, once the site is live.</p></header>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Insights</h1><p className="muted">Your enquiries, money, and what visitors do on the website. Website counts hold no names, IP addresses or cookies.</p></header>
       <div className="tabs" aria-label="Period">{Object.entries(PERIODS).map(([k, [label]]) => <a key={k} href={`/insights?p=${k}`} aria-current={key === k ? 'page' : undefined}>{label}</a>)}</div>
       <section className="figs" aria-label="Key figures">
         <div className="fig"><h2>Enquiries received</h2><p className="big">{rows.length}</p></div>
@@ -41,6 +51,15 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         <div className="fig"><h2>Lost</h2><p className="big">{lost}</p></div>
         <div className="fig"><h2>Win rate</h2><p className="big">{rate}</p><span>{open} still open</span></div>
       </section>
+      <h2>Visitors and demo taps</h2>
+      <section className="figs" aria-label="Website visitors">
+        <div className="fig"><h2>Page views</h2><p className="big">{ev.view}</p></div>
+        <div className="fig dark"><h2>“Get your free demo” taps</h2><p className="big">{ev.demo_click}</p><span>{demoRate} of page views</span></div>
+        <div className="fig"><h2>“Call now” taps</h2><p className="big">{ev.call_click}</p></div>
+        <div className="fig"><h2>WhatsApp taps</h2><p className="big">{ev.whatsapp_click}</p></div>
+        <div className="fig"><h2>Samples opened</h2><p className="big">{ev.sample_open}</p></div>
+      </section>
+      {topPages.length > 0 && <table className="list"><thead><tr><th>Most viewed pages</th><th>Views</th></tr></thead><tbody>{topPages.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table>}
       <h2>Money in this period</h2>
       <section className="figs" aria-label="Money">
         <div className="fig green"><h2>Received</h2><p className="big">{inr(income)}</p><span>payments you recorded</span></div>
