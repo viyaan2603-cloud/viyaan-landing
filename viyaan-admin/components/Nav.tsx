@@ -11,6 +11,7 @@ const P = {
   proj: 'M4 5h16v14H4zM4 10h16M10 10v9',
   doc: 'M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  bell: 'M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 004 0',
 };
 const links = [
   ['/', 'Dashboard', P.dash],
@@ -19,6 +20,7 @@ const links = [
   ['/projects', 'Projects', P.proj],
   ['/content', 'Content', P.doc],
   ['/insights', 'Insights', P.chart],
+  ['/alerts', 'Alerts', P.bell],
 ] as const;
 
 export default function Nav({ email }: { email: string }) {

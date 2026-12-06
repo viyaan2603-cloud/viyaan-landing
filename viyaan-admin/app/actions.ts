@@ -179,3 +179,12 @@ export async function deleteReview(f: FormData) {
   await audit(supabase, user.id, 'delete', 'review', id);
   revalidatePath('/content');
 }
+
+// ---------- alerts ----------
+export async function sendTestAlert() {
+  const { supabase, user } = await requireAdmin();
+  const { notifyOwner } = await import('@/lib/notify');
+  const ok = await notifyOwner('Test alert from Viyaan admin. If you can read this on your phone, enquiry alerts will reach you.');
+  await audit(supabase, user.id, ok ? 'test alert sent' : 'test alert failed', 'alerts');
+  redirect('/alerts?sent=' + (ok ? '1' : '0'));
+}

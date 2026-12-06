@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { notifyOwner } from '@/lib/notify';
 
 // Saves an enquiry to the private database so it shows up in the Viyaan admin app.
 // The visitor's WhatsApp or email still opens either way, so a failure here never loses an enquiry.
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
 
   const res = await fetch(`${url}/rest/v1/enquiries`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify({
       name, phone, email, message,
       need: text(b.need, 120) || null,
@@ -44,5 +45,22 @@ export async function POST(req: Request) {
     }),
     signal: AbortSignal.timeout(8000),
   }).catch(() => null);
-  return new NextResponse(null, { status: res?.ok ? 204 : 502 });
+  if (!res?.ok) return new NextResponse(null, { status: 502 });
+
+  // Alert the owner's phone. Never lets a failure here change the visitor's result.
+  const saved = (await res.json().catch(() => null)) as { id?: string }[] | null;
+  const admin = (process.env.ADMIN_URL || '').replace(/\/$/, '');
+  const wa = phone ? 'https://wa.me/' + phone.replace(/\D/g, '') : '';
+  await notifyOwner([
+    'New enquiry on Viyaan',
+    `Name: ${name}`,
+    `Needs: ${text(b.need, 120) || 'not said'}`,
+    `Budget: ${text(b.budget, 60) || 'not said'}`,
+    phone ? `Phone: ${phone}` : '',
+    email ? `Email: ${email}` : '',
+    `Message: ${message.slice(0, 400)}`,
+    wa ? `WhatsApp: ${wa}` : '',
+    admin && saved?.[0]?.id ? `Open: ${admin}/enquiries/${saved[0].id}` : '',
+  ].filter(Boolean).join('\n'));
+  return new NextResponse(null, { status: 204 });
 }
