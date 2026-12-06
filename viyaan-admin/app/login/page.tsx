@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { configured } from '@/lib/supabase';
+import Lockup from '@/components/Logo';
 import LoginForm from './LoginForm';
 
 export const metadata = { title: 'Sign in' };
@@ -11,7 +12,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="login-split">
       <aside className="login-art" aria-hidden="true">
-        <span className="brand">Viyaan</span>
+        <Lockup big />
         <p>Every enquiry, <em>handled with care.</em></p>
       </aside>
       <main className="login-form">

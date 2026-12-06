@@ -10,7 +10,7 @@ export default async function Clients() {
   return (
     <main>
       <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Clients</h1><p className="muted">People and businesses you work for.</p></header>
-      {!data?.length ? <p className="empty">No clients yet. Mark an enquiry as hired, or add one below.</p> : (
+      {!data?.length ? <div className="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 10a3 3 0 100-6 3 3 0 000 6z" /></svg><b>No clients yet</b>Mark an enquiry as hired, or add one below.</div> : (
         <table className="list">
           <thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Since</th><th><span className="sr">Remove</span></th></tr></thead>
           <tbody>{data.map((c) => (

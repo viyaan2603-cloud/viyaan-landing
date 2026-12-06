@@ -34,6 +34,14 @@ export default async function Dashboard() {
   const decided = wonMonth + lostMonth;
   const rate = decided ? Math.round((wonMonth / decided) * 100) + '%' : '—';
 
+  const { data: stages } = await supabase.from('enquiries').select('status');
+  const stageN = Object.keys(ENQUIRY_STATUS).map((k) => ({ k, label: ENQUIRY_STATUS[k], n: (stages ?? []).filter((r) => r.status === k).length }));
+  const stageTotal = stageN.reduce((a, x) => a + x.n, 0);
+  const [{ data: dueP }, { data: openT }, { data: acts }] = await Promise.all([
+    supabase.from('projects').select('id,name,due_date,status').neq('status', 'done').not('due_date', 'is', null).order('due_date').limit(4),
+    supabase.from('tasks').select('id,title,status,project_id,due_date').neq('status', 'done').order('created_at', { ascending: false }).limit(5),
+    supabase.from('audit_log').select('id,at,action,entity').order('at', { ascending: false }).limit(6),
+  ]);
   const { data: recent } = await supabase.from('enquiries').select('id,created_at,name,need,status').order('created_at', { ascending: false }).limit(5);
   const since = new Date(); since.setMonth(since.getMonth() - 5, 1); since.setHours(0, 0, 0, 0);
   const { data: six } = await supabase.from('enquiries').select('created_at').gte('created_at', since.toISOString()).limit(5000);
@@ -46,7 +54,8 @@ export default async function Dashboard() {
 
   return (
     <main>
-      <header className="pagehead"><span className="eyebrow">Overview</span><h1 className="greet">{hello}. <em>Here is today.</em></h1><p className="muted">Where your enquiries, projects and money stand.</p></header>
+      <header className="hero"><div><span className="eyebrow">Viyaan Software &amp; AI Studio</span><h1 className="greet">{hello}. <em>Here is today.</em></h1><p className="muted">Where your enquiries, projects and money stand.</p></div>
+        <div className="actions"><a className="btn gold" href="/enquiries?s=new">Reply to new enquiries</a><a className="btn" href="/projects">New project</a></div></header>
       <section aria-label="Sales" className="figs">
         <a className="fig dark" href="/enquiries?s=new"><h2>New enquiries</h2><p className="big">{fresh}</p><span>waiting for a reply</span></a>
         <a className="fig" href="/enquiries?s=won"><h2>Won this month</h2><p className="big">{wonMonth}</p><span>{lostMonth} lost</span></a>
@@ -63,6 +72,11 @@ export default async function Dashboard() {
                 <span className={`pill s-${e.status}`}>{ENQUIRY_STATUS[e.status]}</span></li>))}</ul>)}
         </section>
         <div style={{ display: 'grid', gap: 20 }}>
+          <section className="panel" aria-label="Pipeline">
+            <h2>Pipeline <a href="/enquiries">Open</a></h2>
+            {stageTotal ? <div className="funnel" role="img" aria-label="Enquiries by stage">{stageN.filter((x) => x.n).map((x) => <i key={x.k} className={'f-' + x.k} style={{ flex: x.n }} />)}</div> : <p className="muted small">No enquiries yet.</p>}
+            <ul className="legend">{stageN.map((x) => <li key={x.k}><i className={'f-' + x.k} />{x.label} {x.n}</li>)}</ul>
+          </section>
           <section className="panel" aria-label="Enquiries by month">
             <h2>Enquiries, last 6 months</h2>
             <ol className="mini">{months.map((m) => (
@@ -76,6 +90,22 @@ export default async function Dashboard() {
               <li><span className="grow">Finished</span><b>{doneP}</b></li>
               <li><span className="grow">Open tasks</span><b>{openTasks}</b></li>
             </ul>
+          </section>
+        </div>
+      </div>
+      <div className="dash" style={{ marginTop: 20 }}>
+        <section className="panel" aria-label="Open tasks">
+          <h2>Open tasks <a href="/projects">Projects</a></h2>
+          {!openT?.length ? <p className="muted">No open tasks. Add tasks inside a project.</p> : <ul className="feed">{openT.map((t) => <li key={t.id}><i className="dot" /><span className="grow"><a href={`/projects/${t.project_id}`}>{t.title}</a><small>{t.status === 'doing' ? 'In progress' : t.status === 'review' ? 'In review' : 'To do'}{t.due_date ? ' · due ' + day(t.due_date) : ''}</small></span></li>)}</ul>}
+        </section>
+        <div style={{ display: 'grid', gap: 20 }}>
+          <section className="panel" aria-label="Deadlines">
+            <h2>Coming deadlines</h2>
+            {!dueP?.length ? <p className="muted">No dates set on open projects.</p> : <ul className="feed">{dueP.map((p) => <li key={p.id}><span className="grow"><a href={`/projects/${p.id}`}>{p.name}</a></span><small>{day(p.due_date)}</small></li>)}</ul>}
+          </section>
+          <section className="panel" aria-label="Recent activity">
+            <h2>Recent activity</h2>
+            {!acts?.length ? <p className="muted">Changes you make are listed here.</p> : <ul className="feed">{acts.map((a) => <li key={a.id}><i className="dot" /><span className="grow">{a.action} · {a.entity}<small>{day(a.at)}</small></span></li>)}</ul>}
           </section>
         </div>
       </div>

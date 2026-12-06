@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/actions';
+import Lockup from './Logo';
 
 const P = {
   dash: 'M3 12l9-8 9 8M5 10v10h14V10',
@@ -25,8 +26,13 @@ export default function Nav({ email }: { email: string }) {
   const on = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
   return (
     <nav className="nav" aria-label="Main">
-      <a className="brand" href="/"><i aria-hidden="true">V</i>Viyaan</a>
-      <ul>{links.map(([href, label, d]) => (
+      <a className="brand" href="/" aria-label="Viyaan Software & AI Studio admin, dashboard"><Lockup /></a>
+      <p className="navlabel">Workspace</p>
+      <ul>{links.slice(0, 4).map(([href, label, d]) => (
+        <li key={href}><a href={href} aria-current={on(href) ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span></a></li>))}</ul>
+      <p className="navlabel">Website</p>
+      <ul>{links.slice(4).map(([href, label, d]) => (
         <li key={href}><a href={href} aria-current={on(href) ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span></a></li>))}</ul>
       <form action={logout} className="who">

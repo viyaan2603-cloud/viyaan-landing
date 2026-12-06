@@ -27,7 +27,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
         <a className="fig" href="/projects?s=running"><h2>Running</h2><p className="big">{n('running')}</p></a>
         <a className="fig" href="/projects?s=pending"><h2>Pending</h2><p className="big">{n('pending')}</p></a>
       </section>
-      {!list.length ? <p className="empty">No projects{filter ? ' with this status' : ' yet'}. Add your first below.</p> : (
+      {!list.length ? <div className="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9" /></svg><b>No projects{filter ? ' with this status' : ' yet'}</b>Add your first one below.</div> : (
         <div className="pcards">{list.map((p) => (
           <a key={p.id} className="pcard" href={`/projects/${p.id}`}>
             <header><h3>{p.name}</h3><span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></header>

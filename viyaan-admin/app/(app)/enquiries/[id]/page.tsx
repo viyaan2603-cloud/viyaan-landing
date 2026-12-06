@@ -11,10 +11,17 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
   const { data: e } = await supabase.from('enquiries').select('*').eq('id', id).maybeSingle();
   if (!e) notFound();
   const wa = e.phone ? 'https://wa.me/' + e.phone.replace(/\D/g, '') : null;
+  const flow = ['new', 'contacted', 'preview_sent', 'quoted', 'won'];
+  const at = flow.indexOf(e.status);
   return (
     <main>
       <p><a href="/enquiries">← All enquiries</a></p>
       <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{e.name}</h1><p className="muted">Received {day(e.created_at)} · <span className={`pill s-${e.status}`}>{ENQUIRY_STATUS[e.status]}</span></p></header>
+      <ol className="steps" aria-label="Where this enquiry is">{flow.map((k, i) => <li key={k} className={i === at ? 'on' : i < at ? 'past' : ''} aria-current={i === at ? 'step' : undefined}>{ENQUIRY_STATUS[k]}</li>)}{e.status === 'lost' && <li className="on">Lost</li>}</ol>
+      <div className="row" style={{ marginBottom: 20 }}>
+        {wa && <a className="btn gold" href={wa} target="_blank" rel="noopener noreferrer">Reply on WhatsApp</a>}
+        {e.email && <a className="btn" href={'mailto:' + e.email}>Reply by email</a>}
+      </div>
       <section className="two">
         <div>
           <h2>What they wrote</h2>
