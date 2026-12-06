@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ZoomLayer from '@/components/ZoomLayer';
 import { SERVICES, bySlug } from '@/lib/services';
-import { getPrices, priceLine } from '@/lib/content';
+import { getPrices, rupees } from '@/lib/content';
 
 export function generateStaticParams() { return SERVICES.map((s) => ({ slug: s.slug })); }
 export const dynamicParams = false;
@@ -16,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const s = bySlug((await params).slug);
   if (!s) notFound();
-  const price = priceLine((await getPrices())?.[s.key]);
+  const amt = (await getPrices())?.[s.key]?.from_amount;
+  const price = amt != null ? `From ${rupees(amt)}. The final price depends on what your business needs.` : 'We quote it after your free demo.';
   const demo = `/contact?need=${encodeURIComponent(s.need)}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.description,
