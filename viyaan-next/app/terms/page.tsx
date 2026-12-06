@@ -13,7 +13,7 @@ export default function Page() {
   <header className="page__head">
     <p className="eyebrow"><i></i>Legal</p>
     <h1 className="disp">Terms of service</h1>
-    <p className="page__meta">Last updated: 6 December 2026</p>
+    <p className="page__meta">Last updated: 7 December 2026</p>
   </header>
   <article className="prose">
     <p>These terms apply when you use this website, send us an enquiry or post a review. By using the site you agree to them. Our <a href="/privacy">privacy policy</a> and <a href="/cookies">cookie policy</a> also apply.</p>

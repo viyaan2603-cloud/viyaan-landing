@@ -3,15 +3,40 @@
 // from the FAQ and Terms, and saves everything as one clear brief. It makes no promises it cannot keep.
 // Used by the chat on the website and by the Telegram bot.
 export type Data = {
-  biz?: string; need?: string; qa?: [string, string][]; i?: number;
+  biz?: string; group?: string; need?: string; qa?: [string, string][]; i?: number;
   name?: string; phone?: string; email?: string; budget?: string;
 };
-export type Step = 'biz' | 'need' | 'q' | 'ask' | 'name' | 'contact' | 'consent' | 'done';
+export type Step = 'biz' | 'pain' | 'need' | 'q' | 'ask' | 'name' | 'contact' | 'consent' | 'done';
 export type State = { step: Step; data: Data };
 export type Turn = { say: string[]; options?: string[]; state: State; finished?: boolean };
 type Q = { id: string; ask: string; why?: string; options?: string[] };
 
-export const BIZ = ['Turf or sports ground', 'Clinic or doctor', 'Salon or spa', 'Gym or fitness', 'Restaurant or café', 'Coaching or school', 'Shop or retail', 'Another business'];
+// Every kind of business falls into one of these groups. The buttons show the first eight; anything typed is matched by keyword.
+type Group = { keys: RegExp; pains: string[] };
+export const GROUPS: Record<string, Group> = {
+  'Turf or sports': { keys: /turf|sport|cricket|football|futsal|badminton|tennis|court|ground|arena|pickleball|swimming|skating|box cricket|stadium/i, pains: ['Double bookings and WhatsApp slot chaos', 'No-shows and late cancellations', 'Hard to fill off-peak hours', 'Cash collected with no clear record'] },
+  'Clinic or health': { keys: /clinic|doctor|dental|dentist|hospital|physio|diagnos|lab|scan|ayush|ayurved|homeo|skin|eye|optical|pharmac|medical|vet|nursing|therap|counsel|psycholog|dietit|nutrition/i, pains: ['Phone calls for every appointment', 'Patients missing follow-ups', 'Records on paper are hard to find', 'No-shows waste doctor time'] },
+  'Salon or beauty': { keys: /salon|spa|beauty|parlou?r|barber|makeup|mehendi|nail|tattoo|massage|grooming|unisex/i, pains: ['Walk-ins and appointments clash', 'Customers do not come back', 'Staff schedules and commissions', 'No-shows and last-minute cancellations'] },
+  'Gym or fitness': { keys: /gym|fitness|yoga|zumba|dance|crossfit|martial|karate|aerobic|pilates|trainer|studio|sports club|boxing/i, pains: ['Memberships expire unnoticed', 'Tracking payments and dues', 'Members drop off after a few weeks', 'Class and trainer scheduling'] },
+  'Restaurant or café': { keys: /restaurant|cafe|café|bakery|hotel.*food|food|catering|kitchen|tiffin|juice|tea|biryani|bar|sweet|ice cream|canteen|mess|snack|dhaba/i, pains: ['Orders come by call and WhatsApp', 'Table reservations are messy', 'Regular customers are not remembered', 'Menu and offers are hard to share online'] },
+  'Coaching or school': { keys: /coach|school|tuition|college|academy|institute|class|training|course|learn|kinder|montessori|daycare|nursery|library|exam|neet|jee|music class|skill/i, pains: ['Fee tracking and reminders', 'Attendance and parent updates', 'Enquiries from parents get lost', 'Batches and timetable changes'] },
+  'Shop or retail': { keys: /shop|store|retail|kirana|grocery|supermarket|boutique|cloth|textile|garment|jewel|electronic|mobile|furniture|hardware|stationery|gift|footwear|toy|fancy|medical store|flower|florist|showroom|dealer/i, pains: ['Stock does not match the records', 'Bills and GST take too long', 'Credit (udhaar) is hard to track', 'Customers do not come back'] },
+  'Services or agency': { keys: /photograph|video|event|wedding|planner|decorat|repair|service|plumb|electric|carpent|paint|clean|pest|ac |consult|agency|account|\bca\b|lawyer|advocate|architect|interior|design|freelanc|contractor|installation|security|laundry|courier|printing|studio/i, pains: ['Enquiries do not turn into bookings', 'Quotes and follow-ups get forgotten', 'Scheduling visits and jobs', 'Collecting payments on time'] },
+  'Property or real estate': { keys: /real estate|property|plot|flat|apartment|rental|broker|builder|construction|land|villa|pg |hostel/i, pains: ['Leads arrive from too many places', 'Site visits are hard to schedule', 'Follow-ups get dropped', 'Listings are hard to share and update'] },
+  'Hotel or travel': { keys: /hotel|resort|homestay|lodge|travel|tour|taxi|cab|guest ?house|villa stay|tourism|trek|camp/i, pains: ['Too much commission to booking sites', 'Availability is hard to keep updated', 'Guest messages arrive everywhere', 'Few direct bookings'] },
+  'Vehicle or workshop': { keys: /garage|workshop|car wash|auto|bike|vehicle|mechanic|driving school|tyre|showroom.*(car|bike)|rental car|spare parts|puncture/i, pains: ['Service reminders are forgotten', 'Job cards and estimates on paper', 'Appointments by phone', 'Customers go elsewhere next time'] },
+  'Wholesale or manufacturing': { keys: /wholesale|manufactur|factory|trader|trading|supplier|distribut|mill|export|packag|industry|fabricat|workshop unit|agri|farm|dairy|poultry/i, pains: ['Orders arrive on calls and WhatsApp', 'Payments due are hard to chase', 'Stock and dispatch tracking', 'Quotes take too long'] },
+  'Another business': { keys: /^$/, pains: ['Not enough customers find us', 'Enquiries get lost', 'Too much repetitive manual work', 'Records are scattered'] },
+};
+export const BIZ = ['Turf or sports', 'Clinic or health', 'Salon or beauty', 'Gym or fitness', 'Restaurant or café', 'Coaching or school', 'Shop or retail', 'Another business'];
+// More specific groups are checked first, so “driving school” is a vehicle business and “travel agency” is travel.
+const PRIORITY = ['Hotel or travel', 'Vehicle or workshop', 'Property or real estate', 'Clinic or health', 'Turf or sports', 'Salon or beauty', 'Gym or fitness', 'Restaurant or café', 'Wholesale or manufacturing', 'Coaching or school', 'Shop or retail', 'Services or agency'];
+export function classifyBiz(text: string): string {
+  const t = text.trim();
+  if (GROUPS[t] && t !== 'Another business') return t;
+  for (const g of PRIORITY) if (GROUPS[g].keys.test(t)) return g;
+  return 'Another business';
+}
 export const NEEDS = ['A website', 'Booking system', 'Business software', 'AI automation', 'Customer retention', 'A new app or product', 'Not sure yet'];
 const NEED_FULL: Record<string, string> = {
   'A website': 'A website or digital marketing', 'Booking system': 'A booking or appointment system', 'Business software': 'Software for my business',
@@ -27,10 +52,16 @@ const WHEN: Q = { id: 'Timing', ask: 'When would you like to have it ready?', wh
 
 const bookWhat = (biz: string): Q => {
   const map: Record<string, string[]> = {
-    'Turf or sports ground': ['Hourly slots on courts or fields', 'Slots with coaches', 'Both'],
-    'Clinic or doctor': ['Appointments with one doctor', 'Appointments with several doctors', 'Tests and procedures too'],
-    'Salon or spa': ['Services with chosen staff', 'Services, any staff', 'Packages and memberships too'],
+    'Turf or sports': ['Hourly slots on courts or fields', 'Slots with coaches', 'Both'],
+    'Clinic or health': ['Appointments with one doctor', 'Appointments with several doctors', 'Tests and procedures too'],
+    'Salon or beauty': ['Services with chosen staff', 'Services, any staff', 'Packages and memberships too'],
     'Gym or fitness': ['Classes with limited spots', 'Personal training sessions', 'Memberships and classes'],
+    'Coaching or school': ['Classes in batches', 'One-to-one sessions', 'Demo classes and trials'],
+    'Restaurant or café': ['Table reservations', 'Pre-orders', 'Party or event bookings'],
+    'Hotel or travel': ['Room bookings', 'Tours or trips', 'Vehicles with drivers'],
+    'Vehicle or workshop': ['Service appointments', 'Test drives or lessons', 'Pick-up and drop'],
+    'Services or agency': ['Site visits or jobs', 'Event or shoot dates', 'Consultations'],
+    'Property or real estate': ['Site visits', 'Rental bookings', 'Consultations'],
   };
   return { id: 'What customers book', ask: 'What do your customers book?', why: 'The booking rules are the heart of the system, so we start there.', options: map[biz] };
 };
@@ -43,7 +74,7 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
     TODAY,
   ],
   'A booking or appointment system': (biz) => [
-    ...(['Turf or sports ground', 'Clinic or doctor', 'Salon or spa', 'Gym or fitness'].includes(biz) ? [bookWhat(biz)] : [{ id: 'What customers book', ask: 'What do your customers book? For example a slot, a table, a class or an appointment.', why: 'The booking rules are the heart of the system, so we start there.' }]),
+    ...(bookWhat(biz).options ? [bookWhat(biz)] : [{ id: 'What customers book', ask: 'What do your customers book? For example a slot, a table, a class or an appointment.', why: 'The booking rules are the heart of the system, so we start there.' }]),
     { id: 'Number of courts, rooms or staff', ask: 'How many courts, rooms, tables or staff members take bookings?', why: 'Each one has its own calendar, so the count matters.' },
     { id: 'Advance payment', ask: 'Would you like customers to pay an advance online to hold a slot?', why: 'An advance usually reduces no-shows. It is your choice.', options: ['Yes', 'No', 'Not sure'] },
     { id: 'Cancellation rule', ask: 'What is your rule today if a customer cancels or does not come?', why: 'We write your own rules into the system, so we need to hear them.' },
@@ -81,20 +112,20 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
 };
 
 function questions(d: Data): Q[] {
-  const list = (BY_NEED[d.need || ''] || BY_NEED['Not sure yet'])(d.biz || '');
+  const list = (BY_NEED[d.need || ''] || BY_NEED['Not sure yet'])(d.group || '');
   return [...list, SIZE, WHEN, { id: 'Budget', ask: 'Do you have a budget in mind? It is fine to skip. Prices depend on what you need, and every project gets a written quote before any work starts.', why: undefined, options: ['Under ₹25,000', '₹25,000 to ₹75,000', 'More than ₹75,000', 'Not sure yet'] }];
 }
 
 const FAQ: { keys: RegExp; say: string }[] = [
-  { keys: /price|cost|rate|charge|how much|fee|budget|cheap|afford/i, say: 'Every project is quoted in writing before any work starts, and the price depends on what you need. Each service page on our website shows a starting price. You decide after seeing the quote, and you owe nothing if you do not go ahead.' },
-  { keys: /demo|preview|sample|prototype|free|trial/i, say: 'After we understand your idea, we prepare a demo (a prototype to look through) and a written quote. It is free and you decide afterwards. The demo stays ours until you hire and pay us, so it cannot be used or shown to another agency.' },
   { keys: /maintenance|support|after launch|after the launch|renew|amc|upkeep/i, say: 'The first year of maintenance is free. After that it is 25% of the project price per year. It covers fixes and keeping everything running, plus any changes listed in your agreement.' },
-  { keys: /own|ownership|code|source|lock|belong|my data|data/i, say: 'Your domain, hosting, database and accounts are in your own name from the start. The code, design and data become yours once the project is paid and the agreement is signed. We take no commission and there is no lock-in.' },
+  { keys: /demo|preview|sample|prototype|trial/i, say: 'After we understand your idea, we prepare a demo (a prototype to look through) and a written quote. It is free and you decide afterwards. The demo stays ours until you hire and pay us, so it cannot be used or shown to another agency.' },
   { keys: /whatsapp|message cost|ai cost|usage|domain|hosting|database|server|bill|monthly/i, say: 'The domain, hosting, database, WhatsApp messages, payment gateway and any AI usage are paid by you directly to those providers, in your own accounts. WhatsApp and AI are billed monthly by use. These are not part of our fee, and we never hold your money for them.' },
+  { keys: /\bown|ownership|source code|lock.?in|belong|my data/i, say: 'Your domain, hosting, database and accounts are in your own name from the start. The code, design and data become yours once the project is paid and the agreement is signed. We take no commission and there is no lock-in.' },
   { keys: /cancel|refund|stop|break|exit|terminate|leave/i, say: 'You can end the contract with 30 days’ notice in writing. For a paid maintenance year, we refund the full months left after the notice ends, and support stops from then. The first free year has nothing to refund, and the build price is not refunded once delivered. Everything in your name stays yours.' },
-  { keys: /time|long|days|weeks|deadline|when|how fast|delivery/i, say: 'We cannot give a date without knowing the scope, and we would rather not promise one we might miss. The written quote includes dates, and you see a working demo every week so you always know where it stands.' },
+  { keys: /\btime\b|how long|days|weeks|deadline|when|how fast|delivery/i, say: 'We cannot give a date without knowing the scope, and we would rather not promise one we might miss. The written quote includes dates, and you see a working demo every week so you know where it stands.' },
   { keys: /edit|change|update.*myself|myself|self/i, say: 'We are building a simple editor so you can make small, safe changes yourself, like a price or a photo. It is limited on purpose so a change cannot break your system. Until it is ready, changes are made by us under your maintenance.' },
   { keys: /technical|non.?tech|do not know|don't know|beginner|understand/i, say: 'That is completely fine. Tell us how your business works in your own words, and we explain every step in plain language.' },
+  { keys: /price|cost|rate|charge|how much|fee|budget|cheap|afford/i, say: 'Every project is quoted in writing before any work starts, and the price depends on what you need. Each service page on our website shows a starting price. You decide after seeing the quote, and you owe nothing if you do not go ahead.' },
 ];
 const TOPICS: [string, RegExp][] = [['Price', /price/], ['Free demo', /demo/], ['Maintenance', /maintenance/], ['Who owns it', /own/], ['WhatsApp and AI costs', /whatsapp/], ['Cancelling', /cancel/]];
 const askOptions = [...TOPICS.map((t) => t[0]), DONE_ASK];
@@ -127,11 +158,16 @@ export function advance(s: State, raw: string): Turn {
   const text = input.replace(/\r/g, '').trim();
   switch (s.step) {
     case 'biz': {
-      const hit = BIZ.find((n) => n.toLowerCase() === text.toLowerCase());
       const typed = clean(text, 80);
-      if (!hit && typed.length < 3) return { say: ['Please pick one, or type your kind of business:'], options: BIZ, state: s };
-      d.biz = hit || typed;
-      return { say: [`Thank you. ${hit ? '' : 'Noted, ' + typed + '. '}Now, what would you like help with?`], options: NEEDS, state: { step: 'need', data: d } };
+      if (typed.toLowerCase() === 'another business') return { say: ['Please type your kind of business in a few words, for example photographer, hotel, garage or wholesale.'], state: s };
+      if (typed.length < 3) return { say: ['Please pick one, or type your kind of business:'], options: BIZ, state: s };
+      d.biz = typed; d.group = classifyBiz(typed);
+      return { say: [`Thank you. Many businesses like yours tell us about a few common problems. Which one is closest to yours?`], options: [...GROUPS[d.group].pains, 'Something else'], state: { step: 'pain', data: d } };
+    }
+    case 'pain': {
+      if (!text) return { say: ['A few words are enough.'], options: [...GROUPS[d.group || 'Another business'].pains, 'Something else'], state: s };
+      d.qa!.push(['Biggest problem', clean(text, 300)]);
+      return { say: ['Thank you for sharing that. Now, what would you like help with?'], options: NEEDS, state: { step: 'need', data: d } };
     }
     case 'need': {
       const hit = NEEDS.find((n) => n.toLowerCase() === text.toLowerCase());
@@ -141,7 +177,7 @@ export function advance(s: State, raw: string): Turn {
         'A website or digital marketing': 'A website that brings customers is about making the next step obvious: call, book or order.',
         'A booking or appointment system': 'A booking system shows only the free slots, and a slot can be sold only once.',
         'Software for my business': 'Business software puts enquiries, customers and bills in one place, built around how your team works.',
-        'AI or workflow automation': 'Automation takes over repeat work, with a person always in charge of anything important.',
+        'AI or workflow automation': 'Automation takes over repeat work, with a person in charge of anything important.',
         'A customer retention system': 'Retention is about reminding good customers to come back at the right time.',
         'A new product or app': 'A new product starts with a clear picture of who uses it and why.',
         'Not sure yet': 'That is perfectly fine. We can work it out together from your problem.',
@@ -182,7 +218,7 @@ export function advance(s: State, raw: string): Turn {
       else if (validPhone(v)) d.phone = v;
       else return { say: ['That does not look right. Please send a 10-digit phone number (or start with + and the country code), or an email address.'], state: s };
       return {
-        say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. Privacy policy: {site}/privacy and terms: {site}/terms. Do you agree?'],
+        say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. You can ask us to delete your details at any time by email at viyaan2603@gmail.com. Privacy policy: {site}/privacy and terms: {site}/terms. Do you agree?'],
         options: [AGREE], state: { step: 'consent', data: d },
       };
     }

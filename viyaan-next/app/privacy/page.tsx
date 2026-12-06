@@ -13,7 +13,7 @@ export default function Page() {
   <header className="page__head">
     <p className="eyebrow"><i></i>Legal</p>
     <h1 className="disp">Privacy policy</h1>
-    <p className="page__meta">Last updated: 6 December 2026</p>
+    <p className="page__meta">Last updated: 7 December 2026</p>
   </header>
   <article className="prose">
     <p>This policy explains what personal data <span className="vn">Viyaan</span> (“we”, “us”) collects, why, how long we keep it, and what you can ask us to do with it. It covers this website, our enquiry and review forms, and the messages you send us.</p>
@@ -31,6 +31,9 @@ export default function Page() {
     </ul>
     <p>We don’t ask for more than we need. Please don’t send us passwords, bank or card details, or health information through the forms.</p>
     <p><b>What the website itself collects:</b> no cookies and no advertising tools. When we switch it on, we use Cloudflare Web Analytics to count visits and page views, and how fast pages load. It sets no cookies, doesn’t follow you across other websites, and doesn’t build a profile of you. We also keep simple counts of actions on the site (a page viewed, “Get your free demo”, “Call now” or WhatsApp tapped). These counts hold only the action, the page and the time: no name, no IP address and no cookie. See the <a href="/cookies">cookie policy</a>. The website is hosted on Cloudflare, which may keep short technical logs (such as IP addresses) to keep the site secure and working.</p>
+
+    <h2>2A. The chat assistant and the Telegram bot</h2>
+    <p>The contact page has a chat that asks a few fixed questions about your business. We can also take the same enquiry through our Telegram bot. These are scripted assistants, not artificial intelligence, and a person reads what you send. In the chat we ask what kind of business you run, what you need, your answers to a few questions about it, your name, and a phone number or an email. We save your answers only after you tap “I agree”. If you leave before that, nothing is saved. In Telegram, the bot keeps your unfinished chat for up to 24 hours so it can carry on where you stopped, then deletes it. Telegram (the messaging service) carries those messages under its own privacy policy, and your Telegram username is saved with your enquiry if you have one. To stop, just stop replying. To have your enquiry deleted, see section 8. Please do not send health details, bank or card details or ID numbers in the chat.</p>
 
     <h2>3. How the forms work</h2>
     <p>When you press send on the enquiry form, two things happen. Your own WhatsApp or email app opens with your message written out, and you send it from there. And, once you have ticked the privacy box, we save a copy of your enquiry (name, phone or email, what you need, budget range, message, and whether you want tips and offers) in our private database, so we can reply and keep a record. Your WhatsApp or email message is handled by WhatsApp (Meta Platforms) or by your email provider and ours (Google Gmail), under their own privacy policies. The review form saves nothing on this website.</p>
@@ -50,7 +53,7 @@ export default function Page() {
     <h2>5. Who we share it with</h2>
     <p>We never sell your data or share it for other companies’ marketing. We share it only with:</p>
     <ul>
-      <li>the services that carry or store our messages and records: WhatsApp (Meta), Gmail (Google), Supabase, which hosts our private database, and Cloudflare, which hosts this website;</li>
+      <li>the services that carry or store our messages and records: WhatsApp (Meta), Gmail (Google), Supabase, which hosts our private database, Cloudflare, which hosts this website, and Telegram, if you use our Telegram bot;</li>
       <li>authorities, when the law requires us to.</li>
     </ul>
     <p>Some of these providers may store data outside India, as Indian law allows.</p>

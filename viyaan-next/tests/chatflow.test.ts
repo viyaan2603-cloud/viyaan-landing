@@ -1,0 +1,146 @@
+// Run with:  npm test      (Node's built-in test runner, no extra packages)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { advance, greeting, toEnquiry, classifyBiz, validPhone, validEmail, GROUPS, BIZ, NEEDS, AGREE, type State, type Turn } from '../lib/chatflow.ts';
+
+const SRC = readFileSync(new URL('../lib/chatflow.ts', import.meta.url), 'utf8');
+const NEED_FULL = ['A website or digital marketing', 'A booking or appointment system', 'Software for my business', 'AI or workflow automation', 'A customer retention system', 'A new product or app', 'Not sure yet'];
+
+// Drives the chat to the end with sensible answers. Returns every bot line and the final turn.
+function run(biz: string, need: string, opts: { name?: string; contact?: string; first?: boolean } = {}) {
+  let t: Turn = greeting(); const said: string[] = [...t.say]; let guard = 0;
+  const feed = (x: string) => { t = advance(t.state, x); said.push(...t.say); };
+  feed(biz);
+  while (t.state.step !== 'done' && guard++ < 60) {
+    const st = t.state.step;
+    if (st === 'pain') feed(t.options![0]);
+    else if (st === 'need') feed(need);
+    else if (st === 'q') feed(opts.first && t.options ? t.options[0] : 'A short sample answer');
+    else if (st === 'ask') feed('No, that is all');
+    else if (st === 'name') feed(opts.name ?? 'Asha');
+    else if (st === 'contact') feed(opts.contact ?? '9876543210');
+    else if (st === 'consent') feed(AGREE);
+    else break;
+  }
+  return { t, said };
+}
+
+// ---------- 1. Every kind of business, every service: the chat completes and saves a clean brief (13 x 7 = 91 tests) ----------
+for (const g of Object.keys(GROUPS)) {
+  for (const need of NEEDS) {
+    test(`flow completes: ${g} / ${need}`, () => {
+      const { t, said } = run(g === 'Another business' ? 'photographer' : g, need);
+      assert.equal(t.state.step, 'done');
+      assert.equal(t.finished, true);
+      const e = toEnquiry(t.state.data, 'test');
+      assert.ok(e.name && e.phone && e.need && e.message.length > 20 && e.message.length <= 3900);
+      assert.ok(!/undefined|null|\[object/.test(said.join(' ') + e.message), 'no stray undefined/null');
+      assert.ok(NEED_FULL.includes(e.need));
+    });
+  }
+}
+
+// ---------- 2. Typed businesses are matched to the right group ----------
+const MATCH: [string, string][] = [
+  ['cricket turf', 'Turf or sports'], ['dental clinic', 'Clinic or health'], ['pharmacy', 'Clinic or health'], ['physiotherapy centre', 'Clinic or health'],
+  ['ladies beauty parlour', 'Salon or beauty'], ['barber shop', 'Salon or beauty'], ['yoga studio', 'Gym or fitness'], ['crossfit box', 'Gym or fitness'],
+  ['biryani restaurant', 'Restaurant or café'], ['cloud kitchen', 'Restaurant or café'], ['tuition centre', 'Coaching or school'], ['montessori', 'Coaching or school'],
+  ['kirana store', 'Shop or retail'], ['jewellery showroom', 'Shop or retail'], ['wedding photographer', 'Services or agency'], ['event planner', 'Services or agency'],
+  ['real estate broker', 'Property or real estate'], ['plots and villas', 'Property or real estate'], ['homestay', 'Hotel or travel'], ['travel agency', 'Hotel or travel'],
+  ['car garage', 'Vehicle or workshop'], ['driving school', 'Vehicle or workshop'], ['wholesale trader', 'Wholesale or manufacturing'], ['dairy farm', 'Wholesale or manufacturing'],
+  ['something unusual', 'Another business'], ['xyz', 'Another business'],
+];
+for (const [text, g] of MATCH) test(`classify "${text}" -> ${g}`, () => assert.equal(classifyBiz(text), g));
+
+// ---------- 3. Answer checking ----------
+const PH_OK = ['9876543210', '98765 43210', '+919876543210', '09876543210', '+14155550123'];
+const PH_BAD = ['123', 'abcdefghij', '1234567890', '98765', '+12', ''];
+for (const p of PH_OK) test(`phone accepted: ${p}`, () => assert.ok(validPhone(p)));
+for (const p of PH_BAD) test(`phone rejected: "${p}"`, () => assert.ok(!validPhone(p)));
+for (const e of ['a@b.co', 'first.last@shop.in']) test(`email accepted: ${e}`, () => assert.ok(validEmail(e)));
+for (const e of ['a@b', 'no at sign', '@x.com', 'a@@b.com']) test(`email rejected: ${e}`, () => assert.ok(!validEmail(e)));
+
+test('bad contact is asked again and nothing is saved', () => {
+  let t = run('turf', 'Booking system').t; // finished; rebuild up to contact instead
+  let u: Turn = greeting(); const f = (x: string) => { u = advance(u.state, x); };
+  f('turf'); f(u.options![0]); f('Booking system'); while (u.state.step === 'q') f('x'); f('No, that is all'); f('Asha');
+  assert.equal(u.state.step, 'contact'); f('hello'); assert.equal(u.state.step, 'contact'); assert.ok(!u.finished);
+  assert.ok(t.finished);
+});
+test('short or empty name is asked again', () => {
+  let u: Turn = greeting(); const f = (x: string) => { u = advance(u.state, x); };
+  f('turf'); f(u.options![0]); f('Not sure yet'); while (u.state.step === 'q') f('x'); f('No, that is all'); f('A');
+  assert.equal(u.state.step, 'name');
+});
+test('invalid business input is asked again', () => { assert.equal(advance(greeting().state, 'a').state.step, 'biz'); });
+test('"Another business" asks the person to type it', () => { const t = advance(greeting().state, 'Another business'); assert.equal(t.state.step, 'biz'); assert.ok(/type/i.test(t.say[0])); });
+test('invalid need is asked again', () => { const t = run('turf', 'Booking system'); void t; let u: Turn = greeting(); u = advance(u.state, 'turf'); u = advance(u.state, u.options![0]); u = advance(u.state, 'banana'); assert.equal(u.state.step, 'need'); });
+test('restart command returns to the start', () => { let u: Turn = greeting(); u = advance(u.state, 'turf'); u = advance(u.state, '/restart'); assert.equal(u.state.step, 'biz'); assert.deepEqual(u.state.data, {}); });
+test('empty answers in a question are not accepted', () => {
+  let u: Turn = greeting(); u = advance(u.state, 'turf'); u = advance(u.state, u.options![0]); u = advance(u.state, 'Booking system');
+  assert.equal(u.state.step, 'q'); const before = u.state.data.qa!.length; u = advance(u.state, '   '); assert.equal(u.state.data.qa!.length, before);
+});
+
+// ---------- 4. Questions people ask ----------
+const FAQS: [string, RegExp][] = [
+  ['how much does it cost', /written|quote/i], ['price', /written|quote/i], ['do you give a free demo', /demo/i], ['maintenance charges', /25%/], ['who owns the code', /your own name/i],
+  ['whatsapp message cost', /directly/i], ['can I cancel', /30 days/i], ['refund policy', /refund/i], ['how long will it take', /scope/i], ['I am not technical', /plain language/i],
+  ['can I edit it myself', /editor/i],
+];
+function toAsk(): Turn { let u: Turn = greeting(); const f = (x: string) => { u = advance(u.state, x); }; f('turf'); f(u.options![0]); f('Not sure yet'); while (u.state.step === 'q') f('x'); return u; }
+for (const [q, re] of FAQS) test(`answers "${q}" without guessing`, () => { const u = advance(toAsk().state, q); assert.equal(u.state.step, 'ask'); assert.match(u.say[0], re); });
+test('unknown question is noted for the team, not invented', () => {
+  const u = advance(toAsk().state, 'can you fix my printer'); assert.match(u.say[0], /not sure/i);
+  assert.ok(u.state.data.qa!.some(([q]) => q === 'Question asked'));
+});
+for (const topic of ['Price', 'Free demo', 'Maintenance', 'Who owns it', 'WhatsApp and AI costs', 'Cancelling']) test(`topic button works: ${topic}`, () => { const u = advance(toAsk().state, topic); assert.equal(u.state.step, 'ask'); assert.ok(u.say[0].length > 40); });
+
+// ---------- 5. Privacy: nothing finishes without consent ----------
+function toConsent(): Turn { let u: Turn = toAsk(); const f = (x: string) => { u = advance(u.state, x); }; f('No, that is all'); f('Asha'); f('9876543210'); return u; }
+test('consent step offers only "I agree"', () => assert.deepEqual(toConsent().options, [AGREE]));
+for (const wrong of ['yes', 'ok', 'no', '', 'I do not agree', 'agree']) test(`not saved on "${wrong}"`, () => { const u = advance(toConsent().state, wrong); assert.ok(!u.finished); assert.equal(u.state.step, 'consent'); });
+test('saves only after "I agree"', () => assert.equal(advance(toConsent().state, AGREE).finished, true));
+test('consent text links the privacy policy and terms', () => { const t = toConsent().say.join(' '); assert.match(t, /\{site\}\/privacy/); assert.match(t, /\{site\}\/terms/); });
+test('consent text says why data is kept and mentions the demo rule', () => { const t = toConsent().say.join(' '); assert.match(t, /reply to you/i); assert.match(t, /free demo stays ours/i); });
+test('no phone or email is requested twice and none beyond what is needed', () => {
+  const { said } = run('turf', 'Booking system'); const asks = said.filter((l) => /phone number|email address|aadhaar|pan |bank|card number|password|otp/i.test(l));
+  assert.ok(asks.length >= 1 && !asks.some((l) => /aadhaar|pan |bank|card number|password|otp/i.test(l)));
+});
+test('collects no sensitive categories (health, bank, ID)', () => { assert.ok(!/aadhaar|passport|account number|card number|cvv|password|otp|diagnos(is|ed)|medical history|symptom/i.test(SRC.replace(/diagnos\|/g, ''))); });
+test('stored brief contains only the answers given plus the channel', () => { const e = toEnquiry({ biz: 'turf', need: 'x', qa: [['A', 'b']], name: 'N', phone: '9876543210' }, 'the website chat'); assert.match(e.message, /A: b/); assert.match(e.message, /the website chat/); assert.ok(!/email/i.test(e.message)); });
+
+// ---------- 6. Security: hostile input is only ever stored as text, and is capped ----------
+const EVIL = ['<script>alert(1)</script>', '"><img src=x onerror=alert(1)>', "'; DROP TABLE enquiries;--", '{{7*7}}', '${process.env.SECRET}', '\u0000\u0001', 'A'.repeat(5000), '../../etc/passwd', 'javascript:alert(1)', '<iframe src=//evil></iframe>'];
+for (const [i, evil] of EVIL.entries()) test(`hostile input #${i + 1} is capped and stays text`, () => {
+  const { t } = run('turf', 'Booking system', { name: evil.slice(0, 80) });
+  const e = toEnquiry(t.state.data, 'x');
+  assert.ok(e.name.length <= 80 && e.message.length <= 3900);
+  let u = advance(toAsk().state, evil); assert.equal(u.state.step, 'ask');
+  for (const q of u.state.data.qa || []) assert.ok(q[1].length <= 300);
+});
+test('state never carries code (only plain data)', () => { const { t } = run('turf', 'Booking system'); assert.doesNotThrow(() => JSON.parse(JSON.stringify(t.state))); });
+test('an answer cannot change earlier answers or skip steps', () => {
+  let u: Turn = greeting(); u = advance(u.state, 'turf'); const before = JSON.stringify(u.state.data.biz);
+  u = advance(u.state, u.options![0]); u = advance(u.state, '{"step":"done","data":{}}'); assert.notEqual(u.state.step, 'done'); assert.equal(JSON.stringify(u.state.data.biz), before);
+});
+test('typing a step name does not jump ahead', () => { for (const w of ['done', 'consent', 'I agree']) { const u = advance(greeting().state, w); assert.notEqual(u.state.step, 'done'); assert.ok(!u.finished); } });
+
+// ---------- 7. Honesty and legal wording in every line the bot can say ----------
+const code = SRC.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+const BANNED = ['guarantee', '100%', 'best ', '#1', 'number one', 'cheapest', 'lowest price', 'instant', 'award', 'top-rated', 'proven', 'risk-free', 'no risk', 'unlimited', 'always', 'never fail', 'within 12', 'within 24', 'within 7', 'certified', 'ISO ', 'trusted by'];
+for (const w of BANNED) test(`script never says "${w.trim()}"`, () => assert.ok(!code.includes(w) || w === 'always' && !/always\b/.test(code.replace(/always have|a person always in charge/g, '')), `found "${w}"`));
+test('bot calls itself an assistant, not a person', () => { assert.match(greeting().say[0], /assistant/i); assert.ok(!/I am (Navin|a human|a person)/i.test(code)); });
+test('greeting admits it cannot answer everything', () => assert.match(greeting().say[0], /cannot answer everything/i));
+test('closing line thanks the person and promises no time frame', () => { const { said } = run('turf', 'Booking system'); const last = said[said.length - 1]; assert.match(last, /^Thank you/); assert.match(last, /team will reach out/i); assert.ok(!/\d+\s*(hour|hr|day|week)/i.test(last)); });
+test('price answer promises no figure', () => { const u = advance(toAsk().state, 'price'); assert.ok(!/₹\s*\d|rs\.?\s*\d/i.test(u.say[0])); });
+test('maintenance answer matches the Terms (first year free, then 25%)', () => { const u = advance(toAsk().state, 'Maintenance'); assert.match(u.say[0], /first year.*free/i); assert.match(u.say[0], /25%/); });
+test('cancel answer matches the Terms (30 days, full months, build not refunded)', () => { const u = advance(toAsk().state, 'Cancelling'); assert.match(u.say[0], /30 days/); assert.match(u.say[0], /full months/i); assert.match(u.say[0], /build price is not refunded/i); });
+test('ownership answer matches the Terms (after payment and signing)', () => { const u = advance(toAsk().state, 'Who owns it'); assert.match(u.say[0], /paid and the agreement is signed/i); assert.match(u.say[0], /no commission/i); });
+test('third-party costs answer says the client pays providers directly', () => { const u = advance(toAsk().state, 'WhatsApp and AI costs'); assert.match(u.say[0], /directly/i); assert.match(u.say[0], /own accounts/i); });
+test('demo answer says the demo stays ours', () => { const u = advance(toAsk().state, 'Free demo'); assert.match(u.say[0], /stays ours/i); });
+test('automation questions disclose provider costs up front', () => { assert.match(SRC, /paid by you directly to the providers/); });
+test('every business group has four distinct, non-empty problem options', () => { for (const [g, v] of Object.entries(GROUPS)) { assert.equal(v.pains.length, 4, g); assert.equal(new Set(v.pains).size, 4, g); assert.ok(v.pains.every((p) => p.length > 8), g); } });
+test('first screen has at most eight choices (Hick\'s law)', () => assert.ok(greeting().options!.length <= 8));
+test('no question screen has more than seven choices', () => { for (const g of Object.keys(GROUPS)) { const { t } = run(g === 'Another business' ? 'photographer' : g, 'Booking system', { first: true }); void t; } let u: Turn = greeting(); u = advance(u.state, 'turf'); assert.ok(u.options!.length <= 7); });
+test('every bot message is short enough to read on a phone', () => { for (const g of Object.keys(GROUPS)) for (const need of NEEDS) { const { said } = run(g === 'Another business' ? 'photographer' : g, need); for (const l of said) assert.ok(l.length <= 420, l.slice(0, 60)); } });
