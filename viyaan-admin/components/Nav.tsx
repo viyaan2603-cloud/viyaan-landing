@@ -14,7 +14,7 @@ const P = {
   bell: 'M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 004 0',
 };
 const links = [
-  ['/', 'Dashboard', P.dash],
+  ['/', 'Today', P.dash],
   ['/enquiries', 'Enquiries', P.mail],
   ['/clients', 'Clients', P.users],
   ['/projects', 'Projects', P.proj],

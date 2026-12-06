@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { audit, requireAdmin } from '@/lib/auth';
+import { addDays } from '@/lib/format';
 import { db } from '@/lib/supabase';
 
 const s = (f: FormData, k: string, max = 500) => String(f.get(k) ?? '').trim().slice(0, max);
@@ -34,7 +35,14 @@ export async function setEnquiryStatus(f: FormData) {
   const { supabase, user } = await requireAdmin();
   const id = s(f, 'id', 60), status = s(f, 'status', 20);
   if (!ENQ.includes(status)) return;
-  await supabase.from('enquiries').update({ status, last_contact_at: status === 'new' ? null : new Date().toISOString() }).eq('id', id);
+  const patch: Record<string, unknown> = { status, last_contact_at: status === 'new' ? null : new Date().toISOString() };
+  if (status === 'won' || status === 'lost') patch.follow_up_on = null;
+  else if (status === 'contacted' || status === 'preview_sent' || status === 'quoted') {
+    // Suggest a follow-up so a quiet lead is not forgotten. Keeps a date you already set.
+    const { data: cur } = await supabase.from('enquiries').select('follow_up_on').eq('id', id).maybeSingle();
+    if (cur && !cur.follow_up_on) patch.follow_up_on = addDays(status === 'quoted' ? 3 : 2);
+  }
+  await supabase.from('enquiries').update(patch).eq('id', id);
   await audit(supabase, user.id, 'status:' + status, 'enquiry', id);
   revalidatePath('/enquiries'); revalidatePath('/');
 }
@@ -169,6 +177,37 @@ export async function deletePayment(f: FormData) {
   await supabase.from('payments').delete().eq('id', id);
   await audit(supabase, user.id, 'delete', 'payment', id);
   revalidatePath('/projects/' + pid); revalidatePath('/');
+}
+
+// ---------- follow-ups and templates ----------
+export async function setFollowUp(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const table = s(f, 'table', 20), id = s(f, 'id', 60);
+  if (table !== 'enquiries' && table !== 'clients') return;
+  const days = Number(s(f, 'days', 4));
+  let when: string | null;
+  if (f.get('clear')) when = null;
+  else if (Number.isInteger(days) && days > 0 && days <= 365) when = addDays(days);
+  else when = date(f, 'date');
+  await supabase.from(table).update({ follow_up_on: when }).eq('id', id);
+  await audit(supabase, user.id, when ? 'follow-up ' + when : 'follow-up cleared', table === 'clients' ? 'client' : 'enquiry', id);
+  revalidatePath('/'); revalidatePath('/clients'); revalidatePath('/enquiries/' + id);
+}
+export async function saveTemplate(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), kind = s(f, 'kind', 10), title = s(f, 'title', 80), body = s(f, 'body', 1000);
+  if (!title || !body || (kind !== 'enquiry' && kind !== 'project')) return;
+  const row = { kind, title, body, position: n(f, 'position') };
+  if (id) await supabase.from('message_templates').update(row).eq('id', id); else await supabase.from('message_templates').insert(row);
+  await audit(supabase, user.id, id ? 'update' : 'create', 'template', id || undefined);
+  revalidatePath('/templates');
+}
+export async function deleteTemplate(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60);
+  await supabase.from('message_templates').delete().eq('id', id);
+  await audit(supabase, user.id, 'delete', 'template', id);
+  revalidatePath('/templates');
 }
 
 // ---------- content ----------

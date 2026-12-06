@@ -50,7 +50,10 @@ export async function POST(req: Request) {
   // Alert the owner's phone. Never lets a failure here change the visitor's result.
   const saved = (await res.json().catch(() => null)) as { id?: string }[] | null;
   const admin = (process.env.ADMIN_URL || '').replace(/\/$/, '');
-  const wa = phone ? 'https://wa.me/' + phone.replace(/\D/g, '') : '';
+  let digits = (phone ?? '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 10) digits = '91' + digits; // wa.me needs the country code
+  const wa = digits.length >= 11 ? 'https://wa.me/' + digits : '';
   await notifyOwner([
     'New enquiry on Viyaan',
     `Name: ${name}`,

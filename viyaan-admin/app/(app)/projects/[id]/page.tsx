@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { addMilestone, addPayment, addTask, deleteMilestone, deletePayment, deleteProject, deleteTask, moveTask, saveProjectDetails, setProjectStatus, toggleMilestone } from '@/app/actions';
 import { requireAdmin } from '@/lib/auth';
-import { day, daysLeft, inr, PRIORITY, PROJECT_STATUS, TASK_STATUS } from '@/lib/format';
+import { day, daysLeft, fill, inr, PRIORITY, PROJECT_STATUS, TASK_STATUS, waLink } from '@/lib/format';
 
 export const metadata = { title: 'Project' };
 
@@ -10,16 +10,18 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const { supabase } = await requireAdmin();
   const { data: p } = await supabase.from('projects').select('*').eq('id', id).maybeSingle();
   if (!p) notFound();
-  const [{ data: tasks }, { data: pays }, { data: client }, { data: miles }] = await Promise.all([
+  const [{ data: tasks }, { data: pays }, { data: client }, { data: miles }, { data: tpls }] = await Promise.all([
     supabase.from('tasks').select('*').eq('project_id', id).order('created_at'),
     supabase.from('payments').select('*').eq('project_id', id).order('paid_on', { ascending: false }),
-    p.client_id ? supabase.from('clients').select('name').eq('id', p.client_id).maybeSingle() : Promise.resolve({ data: null }),
+    p.client_id ? supabase.from('clients').select('name,phone').eq('id', p.client_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('milestones').select('*').eq('project_id', id).order('due_date', { ascending: true, nullsFirst: false }).order('created_at'),
+    supabase.from('message_templates').select('id,title,body').eq('kind', 'project').order('position').order('created_at'),
   ]);
   const paid = (pays ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const due = Math.max(0, Number(p.quote_amount) - paid);
   const order = Object.keys(TASK_STATUS);
   const pct = Number(p.quote_amount) > 0 ? Math.min(100, Math.round((paid / Number(p.quote_amount)) * 100)) : 0;
+  const vars = { name: (client?.name ?? 'there').split(/\s+/)[0], project: p.name, amount_due: inr(due), due_date: p.due_date ? day(p.due_date) : 'to be agreed' };
   const left = daysLeft(p.due_date);
   const late = p.status !== 'done' && left !== null && left < 0;
   const mdone = (miles ?? []).filter((m) => m.done).length;
@@ -112,6 +114,11 @@ export default async function Project({ params }: { params: Promise<{ id: string
         <button className="btn">Record payment</button>
       </form>
       <p className="muted small">This only records money you have already received. No money moves through this software.</p>
+
+      <h2>Message the client <a className="small" href="/templates">Edit wording</a></h2>
+      {!client?.phone || !waLink(client.phone) ? <p className="muted">{client ? 'Add a phone number to this client to send messages on WhatsApp.' : 'Link this project to a client to send messages.'}</p> : !tpls?.length ? <p className="muted">No templates yet.</p> : (
+        <ul className="tpls">{tpls.map((x) => { const text = fill(x.body, vars); return (
+          <li key={x.id}><div><b>{x.title}</b><p className="muted small">{text}</p></div><a className="btn gold" href={waLink(client.phone, text)!} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></li>); })}</ul>)}
 
       <form action={deleteProject} className="spaced"><input type="hidden" name="id" value={p.id} /><button className="link danger">Delete this project and its tasks and payments</button></form>
     </main>

@@ -5,6 +5,8 @@ import { notifyOwner } from '@/lib/notify';
 // Called on a schedule from outside (a free pinger or a Cloudflare cron). It tells the owner's phone about:
 //  - enquiries still "new" after 15 minutes, and again after 2 hours (then stops)
 //  - projects due within 2 days, and projects past their due date (once each)
+//  - follow-ups you set on enquiries and clients, when their date arrives (once each)
+// Follow-ups and deadlines are held back between 10 pm and 7 am India time. New-enquiry reminders are not.
 // Every reminder is recorded in alert_log first, so repeated calls never send the same one twice.
 // Needs CRON_SECRET and SUPABASE_SERVICE_ROLE_KEY (server only). Without CRON_SECRET it refuses everything.
 
@@ -18,6 +20,7 @@ const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…'
 
 type Enq = { id: string; name: string; need: string | null; created_at: string };
 type Proj = { id: string; name: string; due_date: string };
+type Fu = { id: string; name: string; follow_up_on: string };
 
 async function handle(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -38,13 +41,19 @@ async function handle(req: Request) {
   const oldest = new Date(now - STALE_DAYS * 86400_000).toISOString();
   const soonLimit = new Date(todayUtc + SOON_DAYS * 86400_000).toISOString().slice(0, 10);
 
-  const [er, pr] = await Promise.all([
+  const [er, pr, fe, fc] = await Promise.all([
     rest(`enquiries?select=id,name,need,created_at&status=eq.new&created_at=gte.${oldest}&order=created_at.asc&limit=50`).catch(() => null),
     rest(`projects?select=id,name,due_date&status=neq.done&due_date=not.is.null&due_date=lte.${soonLimit}&order=due_date.asc&limit=50`).catch(() => null),
+    rest(`enquiries?select=id,name,follow_up_on&follow_up_on=lte.${ist}&status=not.in.(won,lost)&order=follow_up_on.asc&limit=50`).catch(() => null),
+    rest(`clients?select=id,name,follow_up_on&follow_up_on=lte.${ist}&order=follow_up_on.asc&limit=50`).catch(() => null),
   ]);
-  if (!er?.ok || !pr?.ok) return NextResponse.json({ ok: false }, { status: 502 });
+  if (!er?.ok || !pr?.ok || !fe?.ok || !fc?.ok) return NextResponse.json({ ok: false }, { status: 502 });
   const enquiries = (await er.json()) as Enq[];
   const projects = (await pr.json()) as Proj[];
+  const fuEnq = (await fe.json()) as Fu[];
+  const fuCli = (await fc.json()) as Fu[];
+  const hourIST = new Date(now + 5.5 * 3600_000).getUTCHours();
+  const quiet = hourIST >= 22 || hourIST < 7; // no night-time pings for things that can wait
 
   // Work out every reminder that is due, each with a stable key.
   const due: { key: string; kind: string; line: string }[] = [];
@@ -56,11 +65,17 @@ async function handle(req: Request) {
     const ago = mins >= 120 ? `${Math.floor(mins / 60)} h` : `${Math.floor(mins)} min`;
     due.push({ key: `enquiry:${e.id}:r${stage}`, kind: 'enquiry', line: `• ${clip(e.name, 40)} (${clip(e.need || 'no need given', 40)}) waiting ${ago}${admin ? ` ${admin}/enquiries/${e.id}` : ''}` });
   }
-  for (const p of projects) {
+  for (const p of quiet ? [] : projects) {
     const left = Math.round((Date.parse(p.due_date + 'T00:00:00Z') - todayUtc) / 86400_000);
     const stage = left < 0 ? 'overdue' : 'soon';
     const when = left < 0 ? `${-left} day${left === -1 ? '' : 's'} overdue` : left === 0 ? 'due TODAY' : `due in ${left} day${left === 1 ? '' : 's'}`;
     due.push({ key: `project:${p.id}:${p.due_date}:${stage}`, kind: 'project', line: `• ${clip(p.name, 60)} ${when}${admin ? ` ${admin}/projects/${p.id}` : ''}` });
+  }
+  for (const [list, table, path] of quiet ? [] : [[fuEnq, 'enquiry', 'enquiries/'], [fuCli, 'client', 'clients#c']] as const) {
+    for (const f of list) {
+      const late = Math.round((todayUtc - Date.parse(f.follow_up_on + 'T00:00:00Z')) / 86400_000);
+      due.push({ key: `followup:${table}:${f.id}:${f.follow_up_on}`, kind: 'followup', line: `• ${clip(f.name, 40)} (${table})${late > 0 ? `, was due ${late} day${late === 1 ? '' : 's'} ago` : ', due today'}${admin ? ` ${admin}/${path}${f.id}` : ''}` });
+    }
   }
   if (!due.length) return NextResponse.json({ ok: true, sent: 0 });
 
@@ -75,9 +90,10 @@ async function handle(req: Request) {
   const mine = due.filter((d) => won.has(d.key));
   if (!mine.length) return NextResponse.json({ ok: true, sent: 0 });
 
-  const enq = mine.filter((d) => d.kind === 'enquiry'), proj = mine.filter((d) => d.kind === 'project');
+  const enq = mine.filter((d) => d.kind === 'enquiry'), proj = mine.filter((d) => d.kind === 'project'), fol = mine.filter((d) => d.kind === 'followup');
   const parts = [
     enq.length ? `Unanswered enquiries (${enq.length}). Reply now:\n${enq.slice(0, MAX_LINES).map((d) => d.line).join('\n')}` : '',
+    fol.length ? `Follow-ups due (${fol.length}). Message them today:\n${fol.slice(0, MAX_LINES).map((d) => d.line).join('\n')}` : '',
     proj.length ? `Project deadlines (${proj.length}):\n${proj.slice(0, MAX_LINES).map((d) => d.line).join('\n')}` : '',
   ].filter(Boolean);
   const sent = await notifyOwner('Viyaan reminder\n\n' + parts.join('\n\n'));

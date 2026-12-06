@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth';
-import { day, ENQUIRY_STATUS, inr, monthStart } from '@/lib/format';
+import { addDays, day, daysLeft, ENQUIRY_STATUS, inr, monthStart, todayIST } from '@/lib/format';
 
-export const metadata = { title: 'Dashboard' };
+export const metadata = { title: 'Today' };
 
 export default async function Dashboard() {
   const { supabase } = await requireAdmin();
@@ -48,6 +48,27 @@ export default async function Dashboard() {
   const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(since); d.setMonth(since.getMonth() + i); return { k: d.getFullYear() + '-' + d.getMonth(), label: d.toLocaleDateString('en-IN', { month: 'short' }), n: 0 }; });
   (six ?? []).forEach((r) => { const d = new Date(r.created_at); const m = months.find((x) => x.k === d.getFullYear() + '-' + d.getMonth()); if (m) m.n++; });
   const top = Math.max(1, ...months.map((m) => m.n));
+  // ---- what needs the owner now ----
+  const today = todayIST(), soon = addDays(2);
+  const [{ data: nNew }, { data: fuE }, { data: fuC }, { data: dueNow }, { data: lateM }, { data: doneP2 }] = await Promise.all([
+    supabase.from('enquiries').select('id,name,need,created_at').eq('status', 'new').order('created_at').limit(20),
+    supabase.from('enquiries').select('id,name,follow_up_on').lte('follow_up_on', today).not('status', 'in', '(won,lost)').order('follow_up_on').limit(20),
+    supabase.from('clients').select('id,name,follow_up_on').lte('follow_up_on', today).order('follow_up_on').limit(20),
+    supabase.from('projects').select('id,name,due_date').neq('status', 'done').not('due_date', 'is', null).lte('due_date', soon).order('due_date').limit(20),
+    supabase.from('milestones').select('id,title,due_date,project_id,projects(name)').eq('done', false).lte('due_date', today).order('due_date').limit(20),
+    supabase.from('projects').select('id,name,quote_amount').eq('status', 'done'),
+  ]);
+  type Item = { kind: string; text: string; note: string; href: string; urgent: boolean };
+  const items: Item[] = [];
+  (nNew ?? []).forEach((e) => { const h = Math.floor((Date.now() - Date.parse(e.created_at)) / 3600_000); items.push({ kind: 'Reply', text: e.name, note: (e.need ?? 'New enquiry') + ' · waiting ' + (h < 1 ? 'under an hour' : h < 48 ? h + ' h' : Math.floor(h / 24) + ' days'), href: '/enquiries/' + e.id, urgent: true }); });
+  (fuE ?? []).forEach((e) => items.push({ kind: 'Follow up', text: e.name, note: (daysLeft(e.follow_up_on) ?? 0) < 0 ? 'was due ' + day(e.follow_up_on) : 'due today', href: '/enquiries/' + e.id, urgent: (daysLeft(e.follow_up_on) ?? 0) < 0 }));
+  (fuC ?? []).forEach((c) => items.push({ kind: 'Follow up', text: c.name, note: (daysLeft(c.follow_up_on) ?? 0) < 0 ? 'client, was due ' + day(c.follow_up_on) : 'client, due today', href: '/clients#c' + c.id, urgent: (daysLeft(c.follow_up_on) ?? 0) < 0 }));
+  (dueNow ?? []).forEach((p) => { const l = daysLeft(p.due_date) ?? 0; items.push({ kind: 'Deadline', text: p.name, note: l < 0 ? -l + ' day' + (l === -1 ? '' : 's') + ' overdue' : l === 0 ? 'due today' : 'due in ' + l + ' day' + (l === 1 ? '' : 's'), href: '/projects/' + p.id, urgent: l <= 0 }); });
+  (lateM ?? []).forEach((m: any) => items.push({ kind: 'Milestone', text: m.title, note: (m.projects?.name ?? 'Project') + ' · was due ' + day(m.due_date), href: '/projects/' + m.project_id, urgent: true }));
+  (doneP2 ?? []).forEach((p) => { const owed = Math.max(0, Number(p.quote_amount) - (allPays ?? []).filter((x) => x.project_id === p.id).reduce((a, x) => a + Number(x.amount), 0)); if (owed > 0) items.push({ kind: 'Collect', text: p.name, note: inr(owed) + ' still unpaid on a finished project', href: '/projects/' + p.id, urgent: false }); });
+  items.sort((a, b) => Number(b.urgent) - Number(a.urgent));
+  const shown = items.slice(0, 12);
+
   const hour = Number(new Date().toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }));
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -56,6 +77,14 @@ export default async function Dashboard() {
     <main>
       <header className="hero"><div><span className="eyebrow">Viyaan Software &amp; AI Studio</span><h1 className="greet">{hello}. <em>Here is today.</em></h1><p className="muted">Where your enquiries, projects and money stand.</p></div>
         <div className="actions"><a className="btn gold" href="/enquiries?s=new">Reply to new enquiries</a><a className="btn" href="/projects">New project</a></div></header>
+      <section className="panel now" aria-label="Needs you now">
+        <h2>Needs you now {items.length > 0 && <span className="count">{items.length}</span>}</h2>
+        {!shown.length ? <p className="muted">You are all caught up. Nothing is waiting for a reply, follow-up or deadline.</p> : (
+          <ul className="feed">{shown.map((i, k) => (
+            <li key={k}><span className={'pill k-' + i.kind.toLowerCase().replace(' ', '')}>{i.kind}</span>
+              <span className="grow"><a href={i.href}>{i.text}</a><small className={i.urgent ? 'late' : ''}>{i.note}</small></span></li>))}</ul>)}
+        {items.length > shown.length && <p className="muted small">And {items.length - shown.length} more.</p>}
+      </section>
       <section aria-label="Sales" className="figs">
         <a className="fig dark" href="/enquiries?s=new"><h2>New enquiries</h2><p className="big">{fresh}</p><span>waiting for a reply</span></a>
         <a className="fig" href="/enquiries?s=won"><h2>Won this month</h2><p className="big">{wonMonth}</p><span>{lostMonth} lost</span></a>

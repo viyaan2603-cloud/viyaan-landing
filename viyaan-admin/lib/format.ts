@@ -17,3 +17,14 @@ export const todayIST = () => new Date(Date.now() + 5.5 * 3600_000).toISOString(
 // Days until a date-only value, in India time. Negative means overdue.
 export const daysLeft = (d: string | null | undefined) => d ? Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(todayIST() + 'T00:00:00Z')) / 86400_000) : null;
 export const PRIORITY: Record<string, string> = { low: 'Low', normal: 'Normal', high: 'High' };
+// WhatsApp link. A 10-digit Indian number gets 91 in front, because wa.me needs the country code.
+export const waLink = (phone: string | null | undefined, text?: string) => {
+  let d = (phone ?? '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  if (d.length === 10) d = '91' + d;
+  if (d.length < 11) return null;
+  return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '');
+};
+// Fills {name}, {need} and similar into a template. Unknown words are left as they are.
+export const fill = (body: string, vars: Record<string, string>) => body.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
+export const addDays = (n: number) => new Date(Date.now() + 5.5 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
