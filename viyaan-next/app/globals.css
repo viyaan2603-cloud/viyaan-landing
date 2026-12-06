@@ -787,11 +787,6 @@ section.faq { padding-top: 104px; }
 @media (min-width: 801px) { section.faq { padding-top: 140px; } }
 
 /* ---------- v5: no arrow circle on the demo button; warm gold lines across the whole site ---------- */
-.btn--demo i { display: none; }
-.btn--demo { padding: 0 32px; justify-content: center; }
-.btn--sm.btn--demo { padding: 0 22px; }
-.stickycta .btn--demo { justify-content: center; padding: 0 18px; }
-@media (max-width: 800px) { .btn--demo { padding: 0 18px; } }
 
 .scene::before, .promises::before, .finale__card::before, .foot::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;

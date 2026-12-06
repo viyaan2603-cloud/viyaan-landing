@@ -47,9 +47,6 @@ export default function Page() {
       <Wordmark className="wm--fin" />
       <h2 id="h-fin" className="disp">Ready to see <em>yours?</em></h2>
       <p>Tell us your idea. In 7 days you get a prototype to preview and a written quote. It’s free, and you decide afterwards.</p>
-      <div className="finale__actions">
-        <a className="btn btn--demo" href="/contact"><span>Get your free demo</span><i aria-hidden="true">→</i></a>
-      </div>
     </div>
   </section>
 </main>
