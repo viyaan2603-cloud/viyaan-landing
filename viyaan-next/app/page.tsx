@@ -182,7 +182,7 @@ export default function Page() {
       <div className="work__head">
         <p className="eyebrow reveal"><i></i>Our work</p>
         <h2 id="h-work" className="disp reveal">Real screens, <em>start to finish.</em></h2>
-        <p className="reveal">Sample projects we designed for the kinds of business we serve. Yours would look like this, with your name and your colours.</p>
+        <p className="reveal">These are samples for a few kinds of business. They show the quality, not the limit: yours would look like this, built around your business.</p>
         <div className="work__ctl"><button type="button" data-work-step="-1" aria-label="Previous screens">←</button><button type="button" data-work-step="1" aria-label="Next screens">→</button><span>Tap any screen to open it large</span></div>
       </div>
       <div className="work__track">
@@ -193,6 +193,16 @@ export default function Page() {
           </figure>
         ))}
       </div>
+    </div>
+  </section>
+
+  <section className="anybiz" aria-labelledby="h-any">
+    <div className="anybiz__card reveal">
+      <h2 id="h-any" className="disp">Not a café or a turf? <em>No problem.</em></h2>
+      <p>We build for any business that takes enquiries, bookings or repeat customers. Your free demo is made for <b>your</b> business, with your services, your name and your colours.</p>
+      <ul className="anybiz__list" aria-label="Businesses we build for">
+        {['Clinics', 'Salons', 'Gyms', 'Coaching centres', 'Shops', 'Restaurants', 'Turfs', 'Studios', 'Schools', 'Repair services', 'Your business'].map((b) => <li key={b}>{b}</li>)}
+      </ul>
     </div>
   </section>
 
