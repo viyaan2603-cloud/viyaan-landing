@@ -8,8 +8,8 @@ export default async function Clients() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase.from('clients').select('id,created_at,name,business,phone,email').order('created_at', { ascending: false }).limit(300);
   return (
-    <main className="t-crm">
-      <header className="pagehead"><h1>Clients</h1><p className="muted">People and businesses you work for.</p></header>
+    <main>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Clients</h1><p className="muted">People and businesses you work for.</p></header>
       {!data?.length ? <p className="empty">No clients yet. Mark an enquiry as hired, or add one below.</p> : (
         <table className="list">
           <thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Email</th><th>Since</th><th><span className="sr">Remove</span></th></tr></thead>

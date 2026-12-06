@@ -11,8 +11,8 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
   if (filter) q = q.eq('status', filter);
   const { data } = await q;
   return (
-    <main className="t-crm">
-      <header className="pagehead"><h1>Enquiries</h1><p className="muted">People who wrote to you from the website.</p></header>
+    <main>
+      <header className="pagehead"><span className="eyebrow">Sales</span><h1>Enquiries</h1><p className="muted">People who wrote to you from the website.</p></header>
       <div className="tabs" role="tablist" aria-label="Status">
         <a href="/enquiries" aria-current={!filter ? 'page' : undefined}>All</a>
         {Object.entries(ENQUIRY_STATUS).map(([k, v]) => <a key={k} href={`/enquiries?s=${k}`} aria-current={filter === k ? 'page' : undefined}>{v}</a>)}
@@ -23,7 +23,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
           <tbody>{data.map((e) => (
             <tr key={e.id}>
               <td>{day(e.created_at)}</td>
-              <td><a href={`/enquiries/${e.id}`}>{e.name}</a></td>
+              <td><div className="who-cell"><span className="avatar" aria-hidden="true">{e.name.trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join('').toUpperCase()}</span><div><a href={`/enquiries/${e.id}`}>{e.name}</a><small>{e.phone || e.email || ''}</small></div></div></td>
               <td>{e.need ?? '—'}</td><td>{e.budget ?? '—'}</td>
               <td><span className={`pill s-${e.status}`}>{ENQUIRY_STATUS[e.status]}</span></td>
             </tr>))}</tbody>

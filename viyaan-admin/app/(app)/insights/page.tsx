@@ -25,8 +25,8 @@ export default async function Insights({ searchParams }: { searchParams: Promise
   const series = [...counts.entries()].sort();
   const max = Math.max(1, ...series.map((s) => s[1]));
   return (
-    <main className="t-cms">
-      <header className="pagehead"><h1>Insights</h1><p className="muted">Counts from your own enquiries. Visitor numbers come from Cloudflare Web Analytics, once the site is live.</p></header>
+    <main>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Insights</h1><p className="muted">Counts from your own enquiries. Visitor numbers come from Cloudflare Web Analytics, once the site is live.</p></header>
       <div className="tabs" aria-label="Period">{Object.entries(PERIODS).map(([k, [label]]) => <a key={k} href={`/insights?p=${k}`} aria-current={key === k ? 'page' : undefined}>{label}</a>)}</div>
       <section className="figs" aria-label="Key figures">
         <div className="fig"><h2>Enquiries received</h2><p className="big">{rows.length}</p></div>

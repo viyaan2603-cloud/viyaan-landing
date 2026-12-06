@@ -12,9 +12,9 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
   if (!e) notFound();
   const wa = e.phone ? 'https://wa.me/' + e.phone.replace(/\D/g, '') : null;
   return (
-    <main className="t-crm">
+    <main>
       <p><a href="/enquiries">← All enquiries</a></p>
-      <header className="pagehead"><h1>{e.name}</h1><p className="muted">Received {day(e.created_at)} · <span className={`pill s-${e.status}`}>{ENQUIRY_STATUS[e.status]}</span></p></header>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{e.name}</h1><p className="muted">Received {day(e.created_at)} · <span className={`pill s-${e.status}`}>{ENQUIRY_STATUS[e.status]}</span></p></header>
       <section className="two">
         <div>
           <h2>What they wrote</h2>

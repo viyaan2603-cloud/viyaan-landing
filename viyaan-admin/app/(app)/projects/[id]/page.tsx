@@ -18,9 +18,9 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const paid = (pays ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const due = Math.max(0, Number(p.quote_amount) - paid);
   return (
-    <main className="t-pm">
+    <main>
       <p><a href="/projects">← All projects</a></p>
-      <header className="pagehead"><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></p></header>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></p></header>
       <form action={setProjectStatus} className="row">
         <input type="hidden" name="id" value={p.id} />
         <select name="status" aria-label="Project status" defaultValue={p.status}>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

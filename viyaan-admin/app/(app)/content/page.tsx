@@ -13,8 +13,8 @@ export default async function Content() {
   ]);
   const price = new Map((prices ?? []).map((p) => [p.service_key, p]));
   return (
-    <main className="t-cms">
-      <header className="pagehead"><h1>Content</h1><p className="muted">The words and prices on your website. Changes here are saved; they go live when the website is next published.</p></header>
+    <main>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Content</h1><p className="muted">The words and prices on your website. Changes here are saved; they go live when the website is next published.</p></header>
 
       <h2>Starting prices</h2>
       <p className="muted small">The website always says the price differs based on the customer’s requirements. Leave the amount empty for “quoted after the free preview”.</p>

@@ -9,11 +9,18 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if (!configured()) redirect('/setup');
   const { e } = await searchParams;
   return (
-    <main className="plain login">
-      <h1>Viyaan admin</h1>
-      <p className="muted">Private. Sign in with your owner account.</p>
-      {e === 'not-admin' && <p role="alert" className="err">This account is not an owner of this app.</p>}
-      <LoginForm />
-    </main>
+    <div className="login-split">
+      <aside className="login-art" aria-hidden="true">
+        <span className="brand">Viyaan</span>
+        <p>Every enquiry, <em>handled with care.</em></p>
+      </aside>
+      <main className="login-form">
+        <span className="eyebrow">Private</span>
+        <h1>Welcome back</h1>
+        <p className="muted">Sign in with your owner account.</p>
+        {e === 'not-admin' && <p role="alert" className="err">This account is not an owner of this app.</p>}
+        <LoginForm />
+      </main>
+    </div>
   );
 }
