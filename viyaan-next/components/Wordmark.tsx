@@ -1,5 +1,5 @@
-// The big "Viyaan" wordmark, drawn so the letters carry the business: the "i" is a text cursor topped by an AI sparkle,
-// and the second "a" is a chat bubble. "Software & AI Studio" sits in the gap above "yaan".
+// The big "Viyaan" wordmark: the "i" is a text cursor topped by an AI sparkle, the "y" tail bends down.
+// "Software & AI Studio" sits in the gap above "yaan".
 // Letter positions come from the real Outfit Bold advance widths, so the shapes line up with the font.
 export default function Wordmark({ className = '' }: { className?: string }) {
   const font = { fontFamily: 'var(--f-brand), Outfit, sans-serif', fontWeight: 700 } as const;
@@ -28,10 +28,7 @@ export default function Wordmark({ className = '' }: { className?: string }) {
         {/* y: the tail bends down and hooks, like a pen stroke */}
         <path d="M106 -50 L126 6 M144 -50 L124 12 C118 27 110 31 99 27" fill="none" stroke="url(#wm-g)" strokeWidth="14.5" strokeLinecap="round" strokeLinejoin="round" />
         <text x="150.8" y="0" fontSize="100" style={font}>a</text>
-        {/* second a: a single-storey "a" whose bowl holds three typing dots and with a small chat-bubble tail at its foot */}
-        <path fillRule="evenodd" d="M233 -50 A25 25 0 1 1 232.99 -50 Z M233 -36 A11 11 0 1 0 233.01 -36 Z M227.5 -25 a2.6 2.6 0 1 0 0.01 0 Z M233.5 -25 a2.6 2.6 0 1 0 0.01 0 Z M239.5 -25 a2.6 2.6 0 1 0 0.01 0 Z" />
-        <rect x="252" y="-50" width="14" height="50" rx="2" />
-        <path d="M213 -10 L207 9 L231 -1 Z" />
+                <text x="210.3" y="0" fontSize="100" style={font}>a</text>
         <text x="269.8" y="0" fontSize="100" style={font}>n</text>
       </g>
       <text className="wm__tag" x="110" y="-58" fontSize="10.5" textLength="206" lengthAdjust="spacing" style={{ fontFamily: 'var(--f-brand), Outfit, sans-serif', fontWeight: 600 }}>SOFTWARE &amp; AI STUDIO</text>

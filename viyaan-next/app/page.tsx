@@ -33,7 +33,7 @@ export default function Page() {
       <div className="hero__stage" aria-hidden="true">
         <div className="stage__win" data-par="18">
           <div className="stage__bar"><i></i><i></i><i></i><span>kaapihouse.in</span></div>
-          <img src="/screens/cafe-desktop.webp" alt="" width="2400" height="2340" fetchPriority="high" />
+          <img src="/screens/cafe-desktop.webp" alt="" width="2200" height="2200" fetchPriority="high" />
         </div>
         <div className="stage__phone" data-par="46"><img src="/screens/booking-phone.webp" alt="" width="860" height="1864" /></div>
         <div className="stage__note" data-par="30">
@@ -79,7 +79,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>kaapihouse.in</span></div>
-          <div className="dev__view"><img className="pan pan--tall" src="/screens/cafe-desktop.webp" alt="Sample café website: menu, today’s favourites and a table booking bar" width="2400" height="2340" loading="lazy" /></div>
+          <div className="dev__view"><img className="pan pan--tall" src="/screens/cafe-desktop.webp" alt="Sample café website: menu, today’s favourites and a table booking bar" width="2200" height="2200" loading="lazy" /></div>
         </div>
         <p className="vis-cap">Sample café website</p>
       </div>
@@ -116,7 +116,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>Front desk · sample data</span></div>
-          <div className="dev__view"><img className="pan pan--zoom" src="/screens/crm-desktop.webp" alt="Sample business dashboard: new enquiries, follow-ups due, confirmed bookings and bills paid, with enquiries moving across a board" width="2400" height="1500" loading="lazy" /></div>
+          <div className="dev__view"><img className="pan pan--zoom" src="/screens/crm-desktop.webp" alt="Sample business dashboard: new enquiries, follow-ups due, confirmed bookings and bills paid, with enquiries moving across a board" width="2200" height="1400" loading="lazy" /></div>
         </div>
         <div className="chip chip--c"><span className="chip__dot chip__dot--gold"></span><div><b>6 follow-ups today</b><p>2 overdue · reminders on</p></div></div>
         <p className="vis-cap">Sample front-desk software</p>
@@ -153,7 +153,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>Retention · sample data</span></div>
-          <div className="dev__view"><img className="pan pan--zoom" src="/screens/retention-desktop.webp" alt="Sample retention dashboard: renewals due with reminders sent, and the share of customers who returned" width="2400" height="1500" loading="lazy" /></div>
+          <div className="dev__view"><img className="pan pan--zoom" src="/screens/retention-desktop.webp" alt="Sample retention dashboard: renewals due with reminders sent, and the share of customers who returned" width="2200" height="1400" loading="lazy" /></div>
         </div>
         <div className="chip chip--c"><span className="chip__dot"></span><div><b>5 renewals collected</b><p>This week · no calls needed</p></div></div>
         <p className="vis-cap">Sample retention dashboard</p>
