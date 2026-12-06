@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Wordmark from '@/components/Wordmark';
+import ZoomLayer from '@/components/ZoomLayer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Viyaan — Websites, Booking Systems, Software & AI Automation' },
@@ -74,7 +75,7 @@ export default function Page() {
       </div>
       <div className="scene__vis">
         <div className="vis-stack">
-          <img className="vis-notes" src="/screens/notifications.webp" alt="Sample phone notifications: unread WhatsApp chats, missed calls, a spreadsheet with seven versions and a booking request in an inbox nobody checks" width="1600" height="1000" />
+          <img data-zoom="" tabIndex={0} className="vis-notes" src="/screens/notifications.webp" alt="Sample phone notifications: unread WhatsApp chats, missed calls, a spreadsheet with seven versions and a booking request in an inbox nobody checks" width="1600" height="1000" />
           <p className="vis-cap">Sample: where enquiries get lost</p>
         </div>
       </div>
@@ -93,7 +94,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>kaapihouse.in</span></div>
-          <div className="dev__view"><img className="pan pan--tall" src="/screens/cafe-desktop.webp" alt="Sample café website: menu, today’s favourites and a table booking bar" width="2200" height="2200" /></div>
+          <div className="dev__view"><img data-zoom="" tabIndex={0} className="pan pan--tall" src="/screens/cafe-desktop.webp" alt="Sample café website: menu, today’s favourites and a table booking bar" width="2200" height="2200" /></div>
         </div>
         <p className="vis-cap">Sample café website</p>
       </div>
@@ -110,7 +111,7 @@ export default function Page() {
         <p className="scene__lead reveal">Customers see the free slots, book and pay an advance online. A WhatsApp reminder goes out before they arrive. For turfs, clinics, salons and studios.</p>
       </div>
       <div className="scene__vis">
-        <img className="vis-phone" src="/screens/booking-phone.webp" alt="Sample turf booking app: pick a day and a time, then pay a small advance to hold the slot" width="860" height="1864" />
+        <img data-zoom="" tabIndex={0} className="vis-phone" src="/screens/booking-phone.webp" alt="Sample turf booking app: pick a day and a time, then pay a small advance to hold the slot" width="860" height="1864" />
         <div className="chip chip--a"><span className="chip__dot"></span><div><b>Reminder sent</b><p>WhatsApp · 2 hours before</p></div></div>
         <div className="chip chip--b"><span className="chip__dot chip__dot--gold"></span><div><b>₹500 received</b><p>Fri 18 Dec · 7 PM · Turf A</p></div></div>
         <p className="vis-cap">Sample turf booking app</p>
@@ -130,7 +131,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>Front desk · sample data</span></div>
-          <div className="dev__view"><img className="pan pan--zoom" src="/screens/crm-desktop.webp" alt="Sample business dashboard: new enquiries, follow-ups due, confirmed bookings and bills paid, with enquiries moving across a board" width="2200" height="1400" /></div>
+          <div className="dev__view"><img data-zoom="" tabIndex={0} className="pan pan--zoom" src="/screens/crm-desktop.webp" alt="Sample business dashboard: new enquiries, follow-ups due, confirmed bookings and bills paid, with enquiries moving across a board" width="2200" height="1400" /></div>
         </div>
         <div className="chip chip--c"><span className="chip__dot chip__dot--gold"></span><div><b>6 follow-ups today</b><p>2 overdue · reminders on</p></div></div>
         <p className="vis-cap">Sample front-desk software</p>
@@ -148,7 +149,7 @@ export default function Page() {
         <p className="scene__lead reveal">An assistant on WhatsApp answers the questions you answer fifty times a day, takes the booking, and tells your staff. You step in only when it matters.</p>
       </div>
       <div className="scene__vis">
-        <img className="vis-phone" src="/screens/chat-phone.webp" alt="Sample WhatsApp assistant booking a table for four at 8 PM and notifying the staff" width="860" height="1864" />
+        <img data-zoom="" tabIndex={0} className="vis-phone" src="/screens/chat-phone.webp" alt="Sample WhatsApp assistant booking a table for four at 8 PM and notifying the staff" width="860" height="1864" />
         <div className="chip chip--a"><span className="chip__dot"></span><div><b>Staff notified</b><p>Booking added · Meena</p></div></div>
         <p className="vis-cap">Sample AI assistant</p>
       </div>
@@ -167,7 +168,7 @@ export default function Page() {
       <div className="scene__vis">
         <div className="dev dev--wide">
           <div className="dev__bar"><i></i><i></i><i></i><span>Retention · sample data</span></div>
-          <div className="dev__view"><img className="pan pan--zoom" src="/screens/retention-desktop.webp" alt="Sample retention dashboard: renewals due with reminders sent, and the share of customers who returned" width="2200" height="1400" /></div>
+          <div className="dev__view"><img data-zoom="" tabIndex={0} className="pan pan--zoom" src="/screens/retention-desktop.webp" alt="Sample retention dashboard: renewals due with reminders sent, and the share of customers who returned" width="2200" height="1400" /></div>
         </div>
         <div className="chip chip--c"><span className="chip__dot"></span><div><b>5 renewals collected</b><p>This week · no calls needed</p></div></div>
         <p className="vis-cap">Sample retention dashboard</p>
@@ -182,12 +183,12 @@ export default function Page() {
         <p className="eyebrow reveal"><i></i>Our work</p>
         <h2 id="h-work" className="disp reveal">Real screens, <em>start to finish.</em></h2>
         <p className="reveal">Sample projects we designed for the kinds of business we serve. Yours would look like this, with your name and your colours.</p>
-        <span className="work__bar" aria-hidden="true"><i></i></span>
+        <div className="work__ctl"><button type="button" data-work-step="-1" aria-label="Previous screens">←</button><button type="button" data-work-step="1" aria-label="Next screens">→</button><span>Tap any screen to open it large</span></div>
       </div>
       <div className="work__track">
         {WORK.map((w) => (
           <figure key={w.src} className={`wcard wcard--${w.kind}`}>
-            <img src={`/screens/${w.src}.webp`} alt={`Sample: ${w.title}`} width={w.kind === 'phone' ? 860 : 2200} height={w.kind === 'phone' ? 1864 : 1400} />
+            <img data-zoom="" tabIndex={0} src={`/screens/${w.src}.webp`} alt={`Sample: ${w.title}`} width={w.kind === 'phone' ? 860 : 2200} height={w.kind === 'phone' ? 1864 : 1400} />
             <figcaption><b>{w.title}</b><span>{w.sub}</span></figcaption>
           </figure>
         ))}
@@ -212,6 +213,7 @@ export default function Page() {
       <p>Tell us what you need. You get a prototype to preview and a written quote within 7 days. It’s free, and you decide afterwards.</p>
     </div>
   </section>
+  <ZoomLayer />
 </main>
   );
 }

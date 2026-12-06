@@ -845,3 +845,25 @@ html.lenis, html.lenis body { height: auto; }
 .wcard { scroll-snap-align: center; }
 .work__bar { display: none; }
 @media (max-width: 900px) { .vis-phone { height: auto; width: min(66%, 300px); } }
+
+/* ---------- explore the samples: tap to open large, arrows for the row ---------- */
+img[data-zoom] { cursor: zoom-in; }
+img[data-zoom]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.work__ctl { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.work__ctl button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #e3d2a6; background: #fff; color: #232427; font-size: 20px; cursor: pointer; box-shadow: var(--shadow-lg); transition: transform .25s var(--ease), background .25s; }
+.work__ctl button:hover { background: #f2e8cf; transform: translateY(-2px); }
+.work__ctl span { margin-left: 8px; font-size: 13.5px; color: var(--muted); }
+.zoom { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: rgba(24,24,26,.92); color: #f3efe6; animation: zoomin .25s ease both; }
+@keyframes zoomin { from { opacity: 0; } }
+.zoom__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(16px, 4vw, 40px); }
+.zoom__top p { margin: 0; display: flex; gap: 14px; align-items: baseline; font-size: 17px; }
+.zoom__top span { font-size: 13px; color: #b9b2a2; }
+.zoom__x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ffffff40; background: #ffffff14; color: #fff; font-size: 18px; cursor: pointer; }
+.zoom__stage { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: start center; padding: 4px clamp(16px, 4vw, 40px) 24px; }
+.zoom__img { display: block; max-height: calc(100svh - 150px); max-width: 100%; width: auto; height: auto; border-radius: 14px; margin: auto; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.zoom__img--wide { max-height: none; width: max(100%, min(1500px, 190vw)); max-width: none; margin: 0 auto; }
+.zoom__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid #ffffff40; background: #232427cc; color: #fff; font-size: 22px; cursor: pointer; }
+.zoom__nav--prev { left: clamp(8px, 2vw, 28px); } .zoom__nav--next { right: clamp(8px, 2vw, 28px); }
+.zoom__hint { margin: 0; padding: 0 16px 14px; text-align: center; font-size: 12.5px; color: #b9b2a2; }
+@media (max-width: 640px) { .zoom__nav { top: auto; bottom: 46px; transform: none; } .work__ctl span { display: none; } }
+.calm .zoom { animation: none; }
