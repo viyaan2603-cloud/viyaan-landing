@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: { title: 'Viyaan — Software & AI Studio', description: 'Websites, booking systems, custom software, AI automation and customer retention systems, built around your business.', type: 'website', siteName: 'Viyaan', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Viyaan Software & AI Studio' }] },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { themeColor: '#0e0f11', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#faf7f0', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 // Runs before the page paints: marks weak or small devices ("lite") and reduced-motion users ("calm").
 const BOOT = `(function(){var d=document.documentElement,n=navigator;var small=matchMedia('(max-width: 800px)').matches||matchMedia('(pointer: coarse)').matches;var weak=(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4);if(small||weak)d.classList.add('lite');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('calm');d.classList.add('js');})();`;
