@@ -4,6 +4,7 @@
 //   [data-scene]            writes --p (0 to 1) as the visitor scrolls through a section, which the CSS uses
 //   [data-par="n"]          drifts slightly against the scroll (n is pixels over one screen of scrolling)
 //   .sprog                  thin progress line at the top of the page
+import Lenis from 'lenis';
 const AUTO = '.prose > *, .faq__list details, .review, .post-card, .contact-side > *, .contact-form, .reviews-layout > *, .callout, .foot__grid > div, .empty, .blog-cta';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -29,6 +30,15 @@ export function startScroll({ calm, lite }) {
     cleanups.push(() => io.disconnect());
   }
   if (calm) return () => cleanups.splice(0).forEach((f) => f());
+
+  // Inertia scrolling on desktop: the page glides to a stop instead of halting, which makes every scene feel heavier and richer.
+  if (!lite) {
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -80 } });
+    let raf = 0;
+    const tick = (t) => { lenis.raf(t); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    cleanups.push(() => { cancelAnimationFrame(raf); lenis.destroy(); });
+  }
 
   const bar = document.querySelector('.sprog');
   const scenes = [...document.querySelectorAll('[data-scene]')];

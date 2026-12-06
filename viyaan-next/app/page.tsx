@@ -12,6 +12,20 @@ function No({ a, b }: { a: string; b?: string }) {
   return <p className="scene__no reveal"><b>{a}</b>{b ? <span>{b}</span> : null}<span className="scene__bar"><i></i></span></p>;
 }
 
+
+const WORK: { src: string; kind: 'wide' | 'phone'; title: string; sub: string }[] = [
+  { src: 'cafe-desktop', kind: 'wide', title: 'Café website', sub: 'Menu, today’s picks and table booking' },
+  { src: 'cafe-phone', kind: 'phone', title: 'Café on a phone', sub: 'The same site, built phone-first' },
+  { src: 'booking-desktop', kind: 'wide', title: 'Turf booking page', sub: 'Live slots and an advance payment' },
+  { src: 'booking-phone', kind: 'phone', title: 'Turf booking app', sub: 'Pick a time, pay, done' },
+  { src: 'crm-desktop', kind: 'wide', title: 'Front-desk software', sub: 'Enquiries, bookings and bills in one view' },
+  { src: 'crm-phone', kind: 'phone', title: 'Software on the go', sub: 'Follow-ups from your pocket' },
+  { src: 'chat-phone', kind: 'phone', title: 'WhatsApp assistant', sub: 'Answers and books at 2 AM' },
+  { src: 'flow-board', kind: 'wide', title: 'Workflow board', sub: 'Every enquiry, every stage' },
+  { src: 'retention-desktop', kind: 'wide', title: 'Retention dashboard', sub: 'Renewals and win-backs on autopilot' },
+  { src: 'app-phone', kind: 'phone', title: 'Customer app', sub: 'Your brand, in their pocket' },
+];
+
 export default function Page() {
   return (
 <main id="main">
@@ -157,6 +171,26 @@ export default function Page() {
         </div>
         <div className="chip chip--c"><span className="chip__dot"></span><div><b>5 renewals collected</b><p>This week · no calls needed</p></div></div>
         <p className="vis-cap">Sample retention dashboard</p>
+      </div>
+    </div>
+  </section>
+
+  {/* our work: a pinned gallery that slides sideways as you scroll */}
+  <section className="work" id="work" data-scene aria-labelledby="h-work">
+    <div className="work__pin">
+      <div className="work__head">
+        <p className="eyebrow reveal"><i></i>Our work</p>
+        <h2 id="h-work" className="disp reveal">Real screens, <em>start to finish.</em></h2>
+        <p className="reveal">Sample projects we designed for the kinds of business we serve. Yours would look like this, with your name and your colours.</p>
+        <span className="work__bar" aria-hidden="true"><i></i></span>
+      </div>
+      <div className="work__track">
+        {WORK.map((w) => (
+          <figure key={w.src} className={`wcard wcard--${w.kind}`}>
+            <img src={`/screens/${w.src}.webp`} alt={`Sample: ${w.title}`} width={w.kind === 'phone' ? 860 : 2200} height={w.kind === 'phone' ? 1864 : 1400} />
+            <figcaption><b>{w.title}</b><span>{w.sub}</span></figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   </section>
