@@ -335,6 +335,37 @@ export async function deleteExpense(f: FormData) {
   revalidatePath('/billing/expenses'); revalidatePath('/insights'); if (pid) revalidatePath('/projects/' + pid);
 }
 
+// ---------- renewals ----------
+const RKIND = ['domain', 'hosting', 'maintenance', 'other'];
+export async function addRenewal(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const title = s(f, 'title', 160), kind = s(f, 'kind', 12), on = date(f, 'renews_on'), amount = n(f, 'amount');
+  if (!title || !on || !RKIND.includes(kind)) return;
+  const { data } = await supabase.from('renewals').insert({ title, kind, renews_on: on, client_id: s(f, 'client_id', 60) || null, amount: amount > 0 ? amount : null, notes: s(f, 'notes', 1000) }).select('id').single();
+  await audit(supabase, user.id, 'create', 'renewal', data?.id);
+  revalidatePath('/clients/renewals'); revalidatePath('/');
+}
+// Moves the date forward a year at a time until it is in the future.
+export async function renewRenewal(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60);
+  const { data: r } = await supabase.from('renewals').select('renews_on').eq('id', id).maybeSingle();
+  if (!r) return;
+  const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  const d = new Date(r.renews_on + 'T00:00:00Z');
+  for (let i = 0; i < 10; i++) { d.setUTCFullYear(d.getUTCFullYear() + 1); if (d.toISOString().slice(0, 10) > today) break; }
+  await supabase.from('renewals').update({ renews_on: d.toISOString().slice(0, 10) }).eq('id', id);
+  await audit(supabase, user.id, 'renewed', 'renewal', id);
+  revalidatePath('/clients/renewals'); revalidatePath('/');
+}
+export async function deleteRenewal(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60);
+  await supabase.from('renewals').delete().eq('id', id);
+  await audit(supabase, user.id, 'delete', 'renewal', id);
+  revalidatePath('/clients/renewals'); revalidatePath('/');
+}
+
 // ---------- content ----------
 export async function savePrice(f: FormData) {
   const { supabase, user } = await requireAdmin();

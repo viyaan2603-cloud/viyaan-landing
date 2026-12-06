@@ -35,3 +35,12 @@ Not set up yet. It needs its own address, such as `admin.<your domain>`, behind 
 - **Reminders**: `GET/POST /api/cron/reminders` with header `Authorization: Bearer <CRON_SECRET>`. It messages you about enquiries still "New" after 15 minutes and again after 2 hours, and about projects due within 2 days or overdue. Each reminder is recorded in `alert_log`, so it is sent once.
 - Needs `CRON_SECRET` (32+ characters), `SUPABASE_SERVICE_ROLE_KEY`, and the migration `supabase/migrations/0002_alert_log.sql`.
 - Something must call the route every 5 minutes once the admin is hosted (a Cloudflare cron trigger or a free pinger that can send a header). Nothing calls it from a laptop on its own.
+
+## What is in the admin
+
+- **Today**: a "Needs you now" list (unanswered enquiries, follow-ups, deadlines, milestones, renewals, unpaid finished projects), then the numbers.
+- **Enquiries and Clients**: stages, notes, follow-up dates, WhatsApp reply templates (edit them at `/templates`), renewals at `/clients/renewals`.
+- **Projects**: details, milestones, tasks, payments, expenses, profit, quotes and invoices.
+- **Money**: quotes and invoices with a printable page, business details, expenses.
+- **Alerts**: phone alert test and data backup downloads (`/api/export/everything` and one CSV per list).
+- Database changes are in `supabase/migrations/0001` to `0006`, all safe to run more than once.

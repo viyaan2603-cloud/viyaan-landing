@@ -30,6 +30,14 @@ export default async function Alerts({ searchParams }: { searchParams: Promise<{
           <li><i className="dot" /><span className="grow">Away reply on WhatsApp<small>Set in WhatsApp Business, Business tools, Away message and Greeting message. It works right now, for clients who message you directly.</small></span></li>
         </ul>
       </section>
+      <section className="panel spaced">
+        <h2>Back up your data</h2>
+        <p className="muted">Download a copy to your own computer. Do it once a week, and before any big change. Keep the files somewhere safe: they hold your clients&apos; names, phone numbers and emails.</p>
+        <p><a className="btn gold" href="/api/export/everything">Download everything (one file)</a></p>
+        <p className="muted small">Or one list at a time, to open in Excel or Google Sheets:</p>
+        <p className="row">{[['enquiries', 'Enquiries'], ['clients', 'Clients'], ['projects', 'Projects'], ['payments', 'Payments'], ['documents', 'Quotes and invoices'], ['expenses', 'Expenses'], ['renewals', 'Renewals']].map(([k, l]) => <a key={k} className="chip" href={`/api/export/${k}`}>{l}</a>)}</p>
+        <p className="muted small">This is a copy for you to keep. It does not replace Supabase&apos;s own backups, which you should also check in your Supabase project settings.</p>
+      </section>
     </main>
   );
 }

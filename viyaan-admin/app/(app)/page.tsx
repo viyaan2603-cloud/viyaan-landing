@@ -50,13 +50,14 @@ export default async function Dashboard() {
   const top = Math.max(1, ...months.map((m) => m.n));
   // ---- what needs the owner now ----
   const today = todayIST(), soon = addDays(2);
-  const [{ data: nNew }, { data: fuE }, { data: fuC }, { data: dueNow }, { data: lateM }, { data: doneP2 }] = await Promise.all([
+  const [{ data: nNew }, { data: fuE }, { data: fuC }, { data: dueNow }, { data: lateM }, { data: doneP2 }, { data: renew }] = await Promise.all([
     supabase.from('enquiries').select('id,name,need,created_at').eq('status', 'new').order('created_at').limit(20),
     supabase.from('enquiries').select('id,name,follow_up_on').lte('follow_up_on', today).not('status', 'in', '(won,lost)').order('follow_up_on').limit(20),
     supabase.from('clients').select('id,name,follow_up_on').lte('follow_up_on', today).order('follow_up_on').limit(20),
     supabase.from('projects').select('id,name,due_date').neq('status', 'done').not('due_date', 'is', null).lte('due_date', soon).order('due_date').limit(20),
     supabase.from('milestones').select('id,title,due_date,project_id,projects(name)').eq('done', false).lte('due_date', today).order('due_date').limit(20),
     supabase.from('projects').select('id,name,quote_amount').eq('status', 'done'),
+    supabase.from('renewals').select('id,title,renews_on,client_id').lte('renews_on', addDays(30)).order('renews_on').limit(20),
   ]);
   type Item = { kind: string; text: string; note: string; href: string; urgent: boolean };
   const items: Item[] = [];
@@ -66,6 +67,7 @@ export default async function Dashboard() {
   (dueNow ?? []).forEach((p) => { const l = daysLeft(p.due_date) ?? 0; items.push({ kind: 'Deadline', text: p.name, note: l < 0 ? -l + ' day' + (l === -1 ? '' : 's') + ' overdue' : l === 0 ? 'due today' : 'due in ' + l + ' day' + (l === 1 ? '' : 's'), href: '/projects/' + p.id, urgent: l <= 0 }); });
   (lateM ?? []).forEach((m: any) => items.push({ kind: 'Milestone', text: m.title, note: (m.projects?.name ?? 'Project') + ' · was due ' + day(m.due_date), href: '/projects/' + m.project_id, urgent: true }));
   (doneP2 ?? []).forEach((p) => { const owed = Math.max(0, Number(p.quote_amount) - (allPays ?? []).filter((x) => x.project_id === p.id).reduce((a, x) => a + Number(x.amount), 0)); if (owed > 0) items.push({ kind: 'Collect', text: p.name, note: inr(owed) + ' still unpaid on a finished project', href: '/projects/' + p.id, urgent: false }); });
+  (renew ?? []).forEach((r) => { const l = daysLeft(r.renews_on) ?? 0; items.push({ kind: 'Renewal', text: r.title, note: l < 0 ? -l + ' day' + (l === -1 ? '' : 's') + ' overdue' : l === 0 ? 'renews today' : 'renews in ' + l + ' day' + (l === 1 ? '' : 's'), href: '/clients/renewals', urgent: l <= 7 }); });
   items.sort((a, b) => Number(b.urgent) - Number(a.urgent));
   const shown = items.slice(0, 12);
 

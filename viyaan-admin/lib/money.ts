@@ -12,3 +12,4 @@ export const DOC_STATUS: Record<string, string> = { draft: 'Draft', sent: 'Sent'
 export const QUOTE_STATUS = ['draft', 'sent', 'accepted', 'declined', 'void'];
 export const INVOICE_STATUS = ['draft', 'sent', 'paid', 'void'];
 export const EXPENSE_CATEGORY: Record<string, string> = { domain: 'Domain', hosting: 'Hosting', tools: 'Tools and subscriptions', software: 'Software and assets', other: 'Other' };
+export const RENEWAL_KIND: Record<string, string> = { domain: 'Domain', hosting: 'Hosting', maintenance: 'Maintenance plan', other: 'Other' };
