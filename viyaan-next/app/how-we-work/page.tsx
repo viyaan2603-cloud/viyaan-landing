@@ -35,11 +35,11 @@ export default function Page() {
         </div>
         <div className="scene__vis">
           {s.phone ? (
-            <img data-zoom="" tabIndex={0} className="vis-phone" src={`/screens/${s.img}.webp`} alt={s.alt} width={1290} height={2796} loading={i === 0 ? 'eager' : 'lazy'} />
+            <img decoding="async" data-zoom="" tabIndex={0} className="vis-phone" src={`/screens/${s.img}.webp`} alt={s.alt} width={1290} height={2796} loading={i === 0 ? 'eager' : 'lazy'} />
           ) : (
             <div className="dev dev--wide">
               <div className="dev__bar"><i></i><i></i><i></i><span>Sample screen</span></div>
-              <div className="dev__view"><img data-zoom="" tabIndex={0} className="pan" src={`/screens/${s.img}.webp`} alt={s.alt} width={3300} height={2100} loading={i === 0 ? 'eager' : 'lazy'} /></div>
+              <div className="dev__view"><img decoding="async" data-zoom="" tabIndex={0} className="pan" src={`/screens/${s.img}.webp`} alt={s.alt} width={3300} height={2100} loading={i === 0 ? 'eager' : 'lazy'} /></div>
             </div>
           )}
         </div>

@@ -23,6 +23,12 @@ export default async function Page() {
         : faqs.map((f) => <details key={f.id}><summary>{f.question}</summary><Rich text={fillPrices(f.answer, prices)} /></details>)}
     </div>
   </section>
+      {faqs && faqs.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: fillPrices(f.answer, prices).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '') } })),
+        }).replace(/</g, '\u003c') }} />
+      )}
     </main>
   );
 }
