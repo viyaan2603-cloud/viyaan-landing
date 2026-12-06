@@ -23,8 +23,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
       <header className="pagehead"><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span></p></header>
       <form action={setProjectStatus} className="row">
         <input type="hidden" name="id" value={p.id} />
-        <label className="sr">Project status</label>
-        <select name="status" defaultValue={p.status}>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <select name="status" aria-label="Project status" defaultValue={p.status}>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <button className="btn">Save status</button>
       </form>
 
@@ -41,8 +40,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
                   {t.due_date && <p className="muted small">Due {day(t.due_date)}</p>}
                   <form action={moveTask} className="row">
                     <input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} />
-                    <label className="sr">Move to</label>
-                    <select name="status" defaultValue={t.status}>{Object.entries(TASK_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                    <select name="status" aria-label={"Move "+t.title+" to"} defaultValue={t.status}>{Object.entries(TASK_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                     <button className="link">Move</button>
                   </form>
                   <form action={deleteTask}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="project_id" value={p.id} /><button className="link danger" aria-label={'Delete task ' + t.title}>Delete</button></form>

@@ -31,15 +31,13 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
           <h2>Where it stands</h2>
           <form action={setEnquiryStatus} className="row">
             <input type="hidden" name="id" value={e.id} />
-            <label className="sr">Status</label>
-            <select name="status" defaultValue={e.status}>{Object.entries(ENQUIRY_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            <select name="status" aria-label="Status" defaultValue={e.status}>{Object.entries(ENQUIRY_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             <button className="btn">Save status</button>
           </form>
           <h2>Your notes</h2>
           <form action={saveEnquiryNotes} className="stack">
             <input type="hidden" name="id" value={e.id} />
-            <label className="sr">Notes</label>
-            <textarea name="notes" rows={7} maxLength={8000} defaultValue={e.notes} placeholder="Calls, what you promised, what they decided…" />
+            <textarea name="notes" aria-label="Notes" rows={7} maxLength={8000} defaultValue={e.notes} placeholder="Calls, what you promised, what they decided…" />
             <button className="btn">Save notes</button>
           </form>
           <div className="row spaced">
