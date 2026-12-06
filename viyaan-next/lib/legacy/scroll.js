@@ -47,6 +47,9 @@ export function startScroll({ calm, lite }) {
 
   function frame() {
     ticking = false;
+    // Safety net: a fast scroll can jump past an element before the observer sees it. Anything at or above the
+    // bottom of the screen must be showing, never left hidden (that would look like a big empty gap).
+    for (const el of targets) { if (!el.classList.contains('on') && el.getBoundingClientRect().top < innerHeight) el.classList.add('on'); }
     const y = scrollY, max = root.scrollHeight - vh;
     if (bar && max > 0) bar.style.transform = `scaleX(${clamp(y / max, 0, 1).toFixed(4)})`;
     for (const s of scenes) {
