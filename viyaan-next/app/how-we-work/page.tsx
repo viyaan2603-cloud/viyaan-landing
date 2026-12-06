@@ -18,10 +18,10 @@ const STEPS = [
 const PAINS: [string, string][] = [
   ['“The price kept growing.”', 'One fixed price in writing before we start. Anything extra is quoted first, and only if you want it.'],
   ['“It took months, and then I heard nothing.”', 'The quote has dates, you see a working demo every week, and you can reach us directly on WhatsApp or phone.'],
-  ['“My developer holds my domain and my data.”', 'Everything is in your name from day one: domain, hosting, accounts, code, design and data. You pay the providers directly, and you keep everything. We never hold any of it. If you ever leave us, nothing changes for your customers.'],
-  ['“Surprise renewals and extra fees.”', 'No commission, ever, on your bookings or sales. After launch there is only a simple maintenance charge, shown on the quote. Payment and WhatsApp providers bill you directly at their own rates.'],
+  ['“My developer holds my domain and my data.”', 'Your domain, hosting, database and accounts are in your name from day one, and you pay those providers directly. Once the project is paid, the code, design and data are yours too. If you ever leave us, nothing changes for your customers.'],
+  ['“Surprise renewals and extra fees.”', 'No commission, ever, on your bookings or sales. The first year of maintenance is free, then it is 25% of the project price per year. Domain, hosting, WhatsApp and AI usage are billed to you directly by the providers, at their own rates.'],
   ['“Double bookings and no-shows.”', 'A booked slot is locked so it cannot be sold twice. Advance payments and WhatsApp reminders cut down no-shows.'],
-  ['“I cannot change anything myself.”', 'Simple things, like a price or a photo, you can change yourself. For anything bigger, you message us.'],
+  ['“I cannot change anything myself.”', 'We are building a simple editor for small, safe changes, like a price or a photo. For anything bigger, you message us and it is covered by your maintenance.'],
 ];
 
 export default function Page() {

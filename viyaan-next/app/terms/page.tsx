@@ -33,6 +33,15 @@ export default function Page() {
       <li>Work outside the agreed plan is quoted separately and done only if you approve it.</li>
     </ul>
 
+    <h2>3A. Pricing, maintenance and what you pay directly</h2>
+    <ul>
+      <li><b>No commission.</b> We never take a share of your bookings, sales or payments. You pay us for the build and for maintenance, and nothing else.</li>
+      <li><b>Build price.</b> Set in your written quote or agreement, and paid as agreed there (up front or in stages).</li>
+      <li><b>Maintenance.</b> The first year after launch is free. After that, maintenance is 25% of the project price for each year, unless your agreement says otherwise. For example, on a ₹40,000 project it is ₹10,000 a year. Maintenance covers fixing faults, keeping the system running and the changes listed in your agreement.</li>
+      <li><b>Everything you use is in your name and paid by you.</b> The domain, hosting, database, WhatsApp Business account, messaging, payment gateway and any AI services are opened in your name. We set them up and operate them for you while you are under contract, and you pay each provider directly at the provider’s own rates. Providers’ prices and taxes can change, and we don’t control them. Messaging and AI usage are billed monthly, so please keep the budget for them funded.</li>
+      <li>We never hold your money for these services, and they are not part of our fee.</li>
+    </ul>
+
     <h2>4. Ownership, and the free preview</h2>
     <p><b>Your idea is yours.</b> We keep what you tell us private (see the <a href="/privacy">privacy policy</a>).</p>
     <p><b>The preview is ours until you pay.</b> The prototype, designs, text, code and quote we prepare for your free preview belong to <span className="vn">Viyaan</span> until a written project agreement is signed and the agreed first payment is made. Until then you may look at it, and share it with your own team and partners only to decide whether to hire us. You must not:</p>
@@ -45,7 +54,16 @@ export default function Page() {
     <p>The preview is free because we expect to be hired to build it. If these rules are broken, we may take legal action, including under the Copyright Act, 1957, and ask for damages and for the copying to stop. If you hire us, ownership of the finished work passes to you as set out in the project agreement.</p>
 
     <h2>4A. Finished projects</h2>
-    <p>The text, design and logo of this website belong to <span className="vn">Viyaan</span>, and you may not copy them for commercial use. For client projects, ownership of the code, design and data passes to you as set out in your project agreement, once the agreed payments are made. Open-source and third-party parts stay under their own licences.</p>
+    <p>The text, design and logo of this website belong to <span className="vn">Viyaan</span>, and you may not copy them for commercial use. For client projects, ownership of the code, design and data passes to you as set out in your project agreement, once the agreed payments are made and the project agreement is signed. Before that, the work remains ours. Your accounts (domain, hosting, database, WhatsApp and the rest) are in your name from the start. Open-source and third-party parts stay under their own licences.</p>
+
+    <h2>4B. Contract, ending it, and refunds</h2>
+    <ul>
+      <li>While you are under contract and your maintenance is in place, we look after your system and support you.</li>
+      <li>You may end the contract by giving us 30 days’ notice in writing (WhatsApp or email is fine). Support and maintenance stop when the notice period ends.</li>
+      <li>If you have paid for a maintenance year and end the contract part-way through, we refund the full months left after the notice period ends. For example, if your paid year runs August to August and you leave at the end of May, we refund June, July and August. The first free year has nothing to refund. The build price is not refunded once the work has been delivered.</li>
+      <li>After the contract ends, everything that is in your name stays yours: your accounts, domain and data. We then stop operating them and no longer support the system.</li>
+      <li>We aim to give you tools to make simple changes yourself. Until they are available, changes are made by us under your maintenance. If you or anyone else changes the system without us, we aren’t responsible for what that change breaks, and fixing it is quoted separately.</li>
+    </ul>
 
     <h2>5. Reviews</h2>
     <p>If you send us a review:</p>
