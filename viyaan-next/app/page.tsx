@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Wordmark from '@/components/Wordmark';
 
 export const metadata: Metadata = {
   title: { absolute: 'Viyaan — Websites, Booking Systems, Software & AI Automation' },
@@ -7,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 // One scene of the scroll story: text on the left, a sample screen on the right that moves as you scroll.
-function No({ n }: { n: string }) {
-  return <p className="scene__no reveal"><b>{n}</b> / 06 <span className="scene__bar"><i></i></span></p>;
+function No({ a, b }: { a: string; b?: string }) {
+  return <p className="scene__no reveal"><b>{a}</b>{b ? <span>{b}</span> : null}<span className="scene__bar"><i></i></span></p>;
 }
 
 export default function Page() {
@@ -42,7 +43,7 @@ export default function Page() {
         <p className="stage__cap">Sample screens we designed</p>
       </div>
     </div>
-    <p className="word vn" aria-hidden="true" data-par="-24">Viyaan</p>
+    <div className="wm-wrap" data-par="-24"><Wordmark /></div>
   </section>
 
   <span id="explore" className="anchor"></span>
@@ -51,11 +52,11 @@ export default function Page() {
   <section className="scene scene--dark" data-scene aria-labelledby="h-s0">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="01" />
-        <p className="eyebrow reveal"><i></i>Sound familiar?</p>
+        <No a="The problem" />
+        <p className="eyebrow reveal"><i></i>Why businesses call us</p>
         <h2 id="h-s0" className="disp reveal">Customers reach you <em>everywhere.</em></h2>
         <p className="scene__lead reveal">WhatsApp, Instagram, missed calls, notebooks, a spreadsheet nobody trusts. Enquiries get lost between them, and lost enquiries are lost money.</p>
-        <p className="scene__lead reveal"><b>We put it all in one place that runs itself.</b></p>
+        <p className="scene__lead reveal"><b>Our five services bring it all into one place that runs itself.</b></p>
       </div>
       <div className="scene__vis">
         <div className="vis-stack">
@@ -67,14 +68,13 @@ export default function Page() {
   </section>
 
   {/* 2 · websites */}
-  <section className="scene" data-scene aria-labelledby="h-s1">
+  <section className="scene" id="websites" data-scene aria-labelledby="h-s1">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="02" />
+        <No a="Service 1" b="/ 5" />
         <p className="eyebrow reveal"><i></i>Websites</p>
         <h2 id="h-s1" className="disp reveal">A website that <em>brings customers.</em></h2>
         <p className="scene__lead reveal">Fast on a phone, easy to find on Google, and built so a visitor can order, book or call in two taps.</p>
-        <a className="more reveal" href="/services#s-web">See websites <i aria-hidden="true">→</i></a>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -87,14 +87,13 @@ export default function Page() {
   </section>
 
   {/* 3 · bookings */}
-  <section className="scene" data-scene aria-labelledby="h-s2">
+  <section className="scene" id="bookings" data-scene aria-labelledby="h-s2">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="03" />
+        <No a="Service 2" b="/ 5" />
         <p className="eyebrow reveal"><i></i>Booking systems</p>
         <h2 id="h-s2" className="disp reveal">Bookings that <em>run themselves.</em></h2>
         <p className="scene__lead reveal">Customers see the free slots, book and pay an advance online. A WhatsApp reminder goes out before they arrive. For turfs, clinics, salons and studios.</p>
-        <a className="more reveal" href="/services#s-book">See booking systems <i aria-hidden="true">→</i></a>
       </div>
       <div className="scene__vis">
         <img className="vis-phone" src="/screens/booking-phone.webp" alt="Sample turf booking app: pick a day and a time, then pay a small advance to hold the slot" width="860" height="1864" loading="lazy" />
@@ -106,14 +105,13 @@ export default function Page() {
   </section>
 
   {/* 4 · software */}
-  <section className="scene" data-scene aria-labelledby="h-s3">
+  <section className="scene" id="software" data-scene aria-labelledby="h-s3">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="04" />
+        <No a="Service 3" b="/ 5" />
         <p className="eyebrow reveal"><i></i>Business software</p>
         <h2 id="h-s3" className="disp reveal">Software for <em>your day.</em></h2>
         <p className="scene__lead reveal">Enquiries, customers, bookings, bills and GST in one screen your team actually uses. Built around how you work, not the other way round.</p>
-        <a className="more reveal" href="/services#s-soft">See business software <i aria-hidden="true">→</i></a>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -127,14 +125,13 @@ export default function Page() {
   </section>
 
   {/* 5 · AI */}
-  <section className="scene" data-scene aria-labelledby="h-s4">
+  <section className="scene" id="ai" data-scene aria-labelledby="h-s4">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="05" />
+        <No a="Service 4" b="/ 5" />
         <p className="eyebrow reveal"><i></i>AI &amp; automation</p>
         <h2 id="h-s4" className="disp reveal">Answers in seconds, <em>day and night.</em></h2>
         <p className="scene__lead reveal">An assistant on WhatsApp answers the questions you answer fifty times a day, takes the booking, and tells your staff. You step in only when it matters.</p>
-        <a className="more reveal" href="/services#s-ai">See AI &amp; automation <i aria-hidden="true">→</i></a>
       </div>
       <div className="scene__vis">
         <img className="vis-phone" src="/screens/chat-phone.webp" alt="Sample WhatsApp assistant booking a table for four at 8 PM and notifying the staff" width="860" height="1864" loading="lazy" />
@@ -145,14 +142,13 @@ export default function Page() {
   </section>
 
   {/* 6 · retention */}
-  <section className="scene" data-scene aria-labelledby="h-s5">
+  <section className="scene" id="retention" data-scene aria-labelledby="h-s5">
     <div className="scene__pin">
       <div className="scene__txt">
-        <No n="06" />
+        <No a="Service 5" b="/ 5" />
         <p className="eyebrow reveal"><i></i>Retention</p>
         <h2 id="h-s5" className="disp reveal">Customers who <em>come back.</em></h2>
         <p className="scene__lead reveal">Renewal reminders, win-back messages and review requests go out on their own, so a one-time customer becomes a regular.</p>
-        <a className="more reveal" href="/services#s-ret">See retention systems <i aria-hidden="true">→</i></a>
       </div>
       <div className="scene__vis">
         <div className="dev dev--wide">
@@ -177,12 +173,11 @@ export default function Page() {
 
   <section className="finale" aria-labelledby="h-fin">
     <div className="finale__card reveal">
-      <p className="word vn" aria-hidden="true">Viyaan</p>
+      <Wordmark className="wm--fin" />
       <h2 id="h-fin" className="disp">Your idea, on screen <em>in 7 days.</em></h2>
       <p>Tell us what you need. You get a prototype to preview and a written quote within 7 days. It’s free, and you decide afterwards.</p>
       <div className="finale__actions">
         <a className="btn btn--demo" href="/contact"><span>Get your free demo</span><i aria-hidden="true">→</i></a>
-        <a className="btn btn--ghost" href="tel:+917339129828"><span>Call +91 73391 29828</span><i aria-hidden="true">→</i></a>
       </div>
     </div>
   </section>

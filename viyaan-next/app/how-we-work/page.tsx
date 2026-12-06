@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Wordmark from '@/components/Wordmark';
 
 export const metadata: Metadata = {
   title: { absolute: 'How we work — clear steps, a fixed price, a demo every week | Viyaan' },
@@ -27,7 +28,7 @@ export default function Page() {
     <section key={s.n} className="scene" data-scene aria-labelledby={`h-${s.n}`}>
       <div className="scene__pin">
         <div className="scene__txt">
-          <p className="scene__no reveal"><b>{s.n}</b> / 04 <span className="scene__bar"><i></i></span></p>
+          <p className="scene__no reveal"><b>Step {s.n}</b><span>/ 04</span><span className="scene__bar"><i></i></span></p>
           <h2 id={`h-${s.n}`} className="disp reveal">{s.h}</h2>
           <p className="scene__lead reveal">{s.t}</p>
         </div>
@@ -43,12 +44,11 @@ export default function Page() {
 
   <section className="finale" aria-labelledby="h-fin">
     <div className="finale__card reveal">
-      <p className="word vn" aria-hidden="true">Viyaan</p>
+      <Wordmark className="wm--fin" />
       <h2 id="h-fin" className="disp">Ready to see <em>yours?</em></h2>
       <p>Tell us your idea. In 7 days you get a prototype to preview and a written quote. It’s free, and you decide afterwards.</p>
       <div className="finale__actions">
         <a className="btn btn--demo" href="/contact"><span>Get your free demo</span><i aria-hidden="true">→</i></a>
-        <a className="btn btn--ghost" href="tel:+917339129828"><span>Call +91 73391 29828</span><i aria-hidden="true">→</i></a>
       </div>
     </div>
   </section>

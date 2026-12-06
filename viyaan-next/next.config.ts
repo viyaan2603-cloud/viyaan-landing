@@ -17,6 +17,9 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return [{ source: '/services', destination: '/', permanent: true }];
+  },
   async headers() {
     const h = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

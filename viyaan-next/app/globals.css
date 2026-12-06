@@ -725,3 +725,37 @@ p, li { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) { .hww__cue i, .btn--cue i { animation: none; } }
 
 @media (max-width: 640px) { .hero__stage { margin-top: 36px; } .scene__no { margin-bottom: 18px; } }
+
+/* ======================================================================
+   v3: Call now, sticky phone actions, slower scenes, the Viyaan wordmark
+   ====================================================================== */
+.btn--call span { font-size: 14px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 1180px) { .btn--call { width: auto; padding: 4px 16px 4px 14px; } }
+@media (max-width: 1060px) { .brand small { display: none; } }
+
+/* the wordmark (components/Wordmark.tsx) */
+.wm { display: block; width: min(100%, 1180px); height: auto; margin: 0 auto; overflow: visible; filter: drop-shadow(0 18px 22px rgba(138,109,54,.2)); user-select: none; }
+.wm__tag { fill: var(--gold); letter-spacing: .02em; }
+.wm-wrap { padding: 0 var(--pad); }
+.hero > .wm-wrap { margin-top: 18px; }
+.wm--foot { max-width: 1040px; margin-top: 48px; filter: drop-shadow(0 14px 20px rgba(0,0,0,.4)); }
+.wm--fin { position: absolute; left: 50%; top: 4%; width: 92%; max-width: none; transform: translateX(-50%); opacity: .32; pointer-events: none; filter: none; }
+.foot .wm__tag { fill: #e2c38a; }
+
+/* scenes take longer to play, so there is time to read each one */
+.scene { height: 290svh; }
+.scene__no span:not(.scene__bar) { color: var(--muted); }
+.scene__no b + span { margin-left: -6px; }
+
+/* phones: the two actions stay at the bottom of the screen */
+.stickycta { display: none; }
+@media (max-width: 800px) {
+  .top__end > .btn { display: none !important; }
+  .stickycta { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(250,247,240,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #e3d2a6; box-shadow: 0 -12px 30px -18px rgba(35,36,39,.35); }
+  .stickycta .btn { min-height: 48px; justify-content: center; font-size: 15px; }
+  .stickycta .btn--call { padding: 4px 18px; gap: 8px; }
+  .stickycta .btn--demo { justify-content: space-between; padding: 4px 4px 4px 18px; }
+  body { padding-bottom: 72px; }
+  .consent { bottom: 84px; }
+  .brand small { display: block; }
+}

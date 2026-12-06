@@ -4,6 +4,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Boot from '@/components/Boot';
+import StickyCta from '@/components/StickyCta';
 
 // Fonts are served from this site (no Google request). Next.js preloads them and sizes a fallback font to match,
 // so the page does not jump when they arrive.
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Footer />
+        <StickyCta />
         <Boot />
         {process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN && (
           // Cloudflare Web Analytics: cookieless. Switched on only when the token is set (after hosting).

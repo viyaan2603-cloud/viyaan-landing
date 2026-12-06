@@ -3,13 +3,9 @@ import { useEffect } from 'react';
 import { setupForms } from '@/lib/legacy/forms';
 import { setupConsent } from '@/lib/legacy/consent';
 
-function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-}
-
-// Wires up the page after it loads: menu, fade-ins, forms, cookie panel, and the 3D services carousel.
+// Wires up the page after it loads: menu, fade-ins, scroll scenes, forms and the cookie panel.
 // Pages are normal links (a full page load each time), so one-time setup is marked on <html> and never doubled
-// (React Strict Mode runs effects twice in development). Anything that creates 3D objects is torn down on cleanup.
+// (React Strict Mode runs effects twice in development). 
 export default function Boot() {
   useEffect(() => {
     const root = document.documentElement;
@@ -40,15 +36,6 @@ export default function Boot() {
       const opt = asked && [...select.options].find((o) => o.value === asked);
       if (opt) select.value = opt.value;
     });
-
-    // the services carousel (services page)
-    const svc = document.querySelector('[data-services]');
-    if (svc && hasWebGL()) {
-      import('@/lib/legacy/carousel').then((m) => {
-        if (cancelled) return;
-        try { cleanups.push(m.startCarousel(svc, { calm })); } catch (err) { console.error('Viyaan carousel:', err); }
-      });
-    }
 
     once('forms', setupForms);
     once('consent', setupConsent);
