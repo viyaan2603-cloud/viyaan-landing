@@ -18,7 +18,7 @@ const STEPS = [
 const PAINS: [string, string][] = [
   ['“The price kept growing.”', 'One fixed price in writing before we start. Anything extra is quoted first, and only if you want it.'],
   ['“It took months, and then I heard nothing.”', 'The quote has dates, you see a working demo every week, and you can reach us directly on WhatsApp or phone.'],
-  ['“My developer holds my domain.”', 'Your domain, hosting and accounts are in your own name. You pay the provider directly and you keep everything. If you ever leave us, nothing changes for your customers.'],
+  ['“My developer holds my domain and my data.”', 'Everything is in your name from day one: domain, hosting, accounts, code, design and data. You pay the providers directly, and you keep everything. We never hold any of it. If you ever leave us, nothing changes for your customers.'],
   ['“Surprise renewals and extra fees.”', 'No commission, ever, on your bookings or sales. After launch there is only a simple maintenance charge, shown on the quote. Payment and WhatsApp providers bill you directly at their own rates.'],
   ['“Double bookings and no-shows.”', 'A booked slot is locked so it cannot be sold twice. Advance payments and WhatsApp reminders cut down no-shows.'],
   ['“I cannot change anything myself.”', 'Simple things, like a price or a photo, you can change yourself. For anything bigger, you message us.'],
