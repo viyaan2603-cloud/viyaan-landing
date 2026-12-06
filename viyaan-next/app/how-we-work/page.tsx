@@ -3,16 +3,16 @@ import Wordmark from '@/components/Wordmark';
 import ZoomLayer from '@/components/ZoomLayer';
 
 export const metadata: Metadata = {
-  title: { absolute: 'How we design — simple, phone-first, WhatsApp-ready, private | Viyaan' },
-  description: 'How Viyaan designs its products: simple enough to use on day one, phone-first, built around WhatsApp, and private and owned by you.',
+  title: { absolute: 'How we build — your rules, one record, automation with a person in charge | Viyaan' },
+  description: 'How Viyaan builds the solution behind the screens: your real business rules, one shared record, automation that hands exceptions to a person, and logic that survives a bad day.',
   alternates: { canonical: '/how-we-work' },
 };
 
 const STEPS = [
-  { n: '01', h: 'Simple enough to use on day one.', t: 'Every screen shows only what the person needs right now: fewer buttons, fewer options, plain words. Your staff should not need training to find the next step, and your customers should never wonder what to tap.', img: 'crm-desktop', alt: 'A sample business dashboard with one clear next step on every screen', phone: false },
-  { n: '02', h: 'Phone first, because your customers are.', t: 'Most of your customers will meet you on a phone, often on a weak connection. So we design for the small screen first: large buttons, short forms, and pages that load fast.', img: 'booking-phone', alt: 'A sample turf booking app designed for the phone: pick a time and pay in a few taps', phone: true },
-  { n: '03', h: 'Where your customers already are.', t: 'People answer WhatsApp, not new apps. So reminders, confirmations and answers go out on WhatsApp, in your voice, and your team steps in only when it matters.', img: 'chat-phone', alt: 'A sample WhatsApp assistant answering a booking question and notifying the staff', phone: true },
-  { n: '04', h: 'Private and yours by default.', t: 'Each person sees only what their job needs. Your customers’ details stay private, and the code, the design and the data belong to you, with no lock-in.', img: 'retention-desktop', alt: 'A sample customer dashboard whose data belongs to the business owner', phone: false },
+  { n: '01', h: 'We model your business, not a template.', t: 'Before any screen, we write down your real rules: who can book what, when, at what price, and what happens on a cancellation or a no-show. The software is built on those rules, so it behaves like your business and not like a generic app.', img: 'flow-board', alt: 'A sample workflow board showing every stage an enquiry moves through, each with its own rule', phone: false },
+  { n: '02', h: 'One record, one truth.', t: 'Every enquiry, booking, payment and customer lives in one place. Your website, WhatsApp and your staff all read from it, so nothing is typed twice, no slot is sold twice, and no enquiry gets lost between tools.', img: 'crm-desktop', alt: 'A sample dashboard where enquiries, bookings and bills sit in one shared record', phone: false },
+  { n: '03', h: 'Automate the routine. Hand over the exceptions.', t: 'The repeat decisions run on their own: confirmations, reminders, follow-ups, answers to common questions. Anything unusual goes to a person, with the full history in front of them, so you stay in control.', img: 'chat-phone', alt: 'A sample WhatsApp assistant that answers routine questions and hands the booking to staff', phone: true },
+  { n: '04', h: 'Built for the bad day.', t: 'Double taps, cancellations, failed payments, a lost connection, two people booking the same slot. We design for these on purpose, so nothing is charged twice or silently lost, and your numbers can be trusted.', img: 'booking-desktop', alt: 'A sample booking calendar where taken slots are locked so they cannot be sold twice', phone: false },
 ];
 
 export default function Page() {
@@ -21,7 +21,7 @@ export default function Page() {
   <header className="page__head hww__head">
     <p className="eyebrow"><i></i>How we work</p>
     <h1 className="disp">Wonder how <em>we work?</em></h1>
-    <p className="page__lead">It is not about steps. It is how we design every product we build, so your team and your customers actually use it.</p>
+    <p className="page__lead">A good business solution is not a nicer screen. It is the logic underneath. Here is how we build it.</p>
     <p className="hww__cue" aria-hidden="true">Scroll <i>↓</i></p>
   </header>
 
