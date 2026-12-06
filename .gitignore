@@ -1,0 +1,5 @@
+# Only the Viyaan projects are tracked from this folder.
+/*
+!/.gitignore
+!/viyaan-next/
+!/viyaan-admin/
