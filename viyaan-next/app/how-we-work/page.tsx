@@ -16,12 +16,12 @@ const STEPS = [
 ];
 
 const PAINS: [string, string][] = [
-  ['“The price kept growing.”', 'You get one fixed price in writing before we start. Anything extra is quoted first, and only if you want it.'],
-  ['“It was supposed to take weeks. It took months.”', 'The quote has dates. And you see a working demo every week, so a delay shows up early, not on launch day.'],
-  ['“I paid a deposit, then heard nothing.”', 'You see a working prototype before you pay. And you can message or call us directly on WhatsApp or phone.'],
-  ['“I can’t even change my own website.”', 'The code, the design and your data are yours, with no lock-in. We help you keep your accounts in your own name.'],
+  ['“The price kept growing.”', 'One fixed price in writing before we start. Anything extra is quoted first, and only if you want it.'],
+  ['“It took months, and then I heard nothing.”', 'The quote has dates, you see a working demo every week, and you can reach us directly on WhatsApp or phone.'],
+  ['“My developer holds my domain.”', 'Your domain, hosting and accounts are in your own name. You pay the provider directly and you keep everything. If you ever leave us, nothing changes for your customers.'],
+  ['“Surprise renewals and extra fees.”', 'No commission, ever, on your bookings or sales. After launch there is only a simple maintenance charge, shown on the quote. Payment and WhatsApp providers bill you directly at their own rates.'],
   ['“Double bookings and no-shows.”', 'A booked slot is locked so it cannot be sold twice. Advance payments and WhatsApp reminders cut down no-shows.'],
-  ['“Too many fees on top.”', 'No commission on your own customers. What we charge is on the quote, so there are no surprises on the bill.'],
+  ['“I cannot change anything myself.”', 'Simple things, like a price or a photo, you can change yourself. For anything bigger, you message us.'],
 ];
 
 export default function Page() {
