@@ -15,6 +15,15 @@ const STEPS = [
   { n: '04', h: 'Built for the bad day.', t: 'Double taps, cancellations, failed payments, a lost connection, two people booking the same slot. We design for these on purpose, so nothing is charged twice or silently lost, and your numbers can be trusted.', img: 'booking-desktop', alt: 'A sample booking calendar where taken slots are locked so they cannot be sold twice', phone: false },
 ];
 
+const PAINS: [string, string][] = [
+  ['“The price kept growing.”', 'You get one fixed price in writing before we start. Anything extra is quoted first, and only if you want it.'],
+  ['“It was supposed to take weeks. It took months.”', 'The quote has dates. And you see a working demo every week, so a delay shows up early, not on launch day.'],
+  ['“I paid a deposit, then heard nothing.”', 'You see a working prototype before you pay. And you can message or call us directly on WhatsApp or phone.'],
+  ['“I can’t even change my own website.”', 'The code, the design and your data are yours, with no lock-in. We help you keep your accounts in your own name.'],
+  ['“Double bookings and no-shows.”', 'A booked slot is locked so it cannot be sold twice. Advance payments and WhatsApp reminders cut down no-shows.'],
+  ['“Too many fees on top.”', 'No commission on your own customers. What we charge is on the quote, so there are no surprises on the bill.'],
+];
+
 export default function Page() {
   return (
 <main id="main" className="hww">
@@ -47,6 +56,13 @@ export default function Page() {
       </div>
     </section>
   ))}
+
+  <section className="hww__fix" aria-labelledby="h-fix">
+    <h2 id="h-fix" className="disp svc__h2">What goes wrong elsewhere. <em>What we do instead.</em></h2>
+    <div className="svc__logic">
+      {PAINS.map(([h, a]) => <div key={h} className="reveal"><b>{h}</b><p>{a}</p></div>)}
+    </div>
+  </section>
 
   <section className="hww__roles" aria-labelledby="h-roles">
     <h2 id="h-roles" className="disp svc__h2">What we do. <em>What we ask of you.</em></h2>
