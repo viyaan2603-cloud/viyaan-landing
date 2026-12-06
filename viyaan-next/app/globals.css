@@ -829,3 +829,19 @@ html.lenis, html.lenis body { height: auto; }
 .lite .wcard img, .calm .wcard img { height: 320px; }
 .lite .work__bar, .calm .work__bar { display: none; }
 @media (max-width: 900px) { .work__head { grid-template-columns: 1fr; gap: 12px; } }
+
+/* ---------- v6: samples stay still. The screens are shown whole and sharp; only the text fades in. ---------- */
+.scene, .work { height: auto; }
+.scene__pin { position: static; height: auto; padding-block: clamp(56px, 8vw, 104px); }
+.scene__vis { height: auto; padding: 8px 0 36px; }
+.dev--wide { aspect-ratio: auto; }
+.dev__view { height: auto; aspect-ratio: auto; }
+.pan, .pan--tall, .pan--zoom { width: 100% !important; height: auto; transform: none !important; }
+.vis-phone, .vis-notes { transform: none !important; }
+.vis-phone { height: min(72svh, 640px); }
+.chip { opacity: 1 !important; transform: none !important; }
+.work__pin { position: static; height: auto; overflow: visible; padding-block: clamp(56px, 8vw, 104px) 24px; }
+.work__track { width: auto; transform: none !important; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 28px; scrollbar-width: thin; }
+.wcard { scroll-snap-align: center; }
+.work__bar { display: none; }
+@media (max-width: 900px) { .vis-phone { height: auto; width: min(66%, 300px); } }
