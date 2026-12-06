@@ -29,16 +29,8 @@ export default function Boot() {
       });
     });
 
-    // sections fade in and gold lines draw as they come into view
-    const watched = document.querySelectorAll('.reveal, .hero__lines, .rule, .steps');
-    if (calm || !('IntersectionObserver' in window)) watched.forEach((el) => el.classList.add('on'));
-    else {
-      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
-      }), { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-      watched.forEach((el) => io.observe(el));
-      cleanups.push(() => io.disconnect());
-    }
+    // fade-ins, scroll scenes, parallax and the progress line (see lib/legacy/scroll.js)
+    import('@/lib/legacy/scroll').then((m) => { if (!cancelled) cleanups.push(m.startScroll({ calm, lite })); });
 
     // links such as "Need a website?" open the form with that need chosen
     once('need', () => {

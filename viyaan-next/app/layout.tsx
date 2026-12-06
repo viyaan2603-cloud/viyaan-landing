@@ -52,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD).replace(/</g, '\u003c') }} />
       </head>
       <body>
+        <div className="sprog" aria-hidden="true"></div>
         <Header />
         {children}
         <Footer />
