@@ -1,0 +1,7 @@
+{
+  "name": "viyaan-cron",
+  "main": "src/index.js",
+  "compatibility_date": "2025-03-01",
+  "vars": { "ADMIN_URL": "https://viyaan-admin.workspace-mockup-sandbox.workers.dev" },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

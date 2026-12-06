@@ -51,3 +51,11 @@ OpenNext's Cloudflare adapter has limited Windows support. If `npm run preview` 
 2. Add the domain in Cloudflare and point the Hostinger domain to it (usually by changing the nameservers at Hostinger to the two Cloudflare gives you).
 3. Deploy, then test headers, forms, and the carousel on the real address.
 4. Lawyer review of the privacy policy, terms and cookie policy.
+
+## Production (Cloudflare Workers, no domain yet)
+- Site: https://viyaan-site.workspace-mockup-sandbox.workers.dev  (`npm run deploy`)
+- Admin: https://viyaan-admin.workspace-mockup-sandbox.workers.dev (in `viyaan-admin`, `npm run deploy`)
+- Reminders: `viyaan-cron` worker calls the admin reminder route every 5 minutes.
+- Secrets live in each Worker (`wrangler secret put`), never in git. NEXT_PUBLIC_* values are baked in at build time, so rebuild after changing them.
+- Telegram bot webhook points at `/api/telegram` on the site and is protected by TELEGRAM_WEBHOOK_SECRET. After the real domain is added, update NEXT_PUBLIC_SITE_URL and ADMIN_URL, rebuild, and call setWebhook again.
+- Tests: `npm test` (221 script, privacy, security and legal-wording tests) and `LIVE_URL=<site> npm run test:live` (47 checks of the live site).
