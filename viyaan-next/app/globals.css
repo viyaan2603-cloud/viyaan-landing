@@ -911,3 +911,7 @@ img[data-zoom]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4
 .scene--dark .hook { color: #e2c38a; }
 .page__head .hook { max-width: 40ch; }
 .work__head .hook { grid-column: 1 / -1; max-width: none; }
+
+/* service page price block */
+.svc__price { margin-top: clamp(40px, 6vw, 72px); padding: 22px 24px; border: 1px solid #e3d2a6; border-radius: 18px; background: #fff; max-width: 720px; }
+.svc__price p { margin: 8px 0 0; }

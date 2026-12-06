@@ -1,13 +1,13 @@
 // The five service pages. Everything here is shown on the site and in search results, so it only says what we do.
 export type Service = {
-  slug: string; hook: string; name: string; need: string; title: string; description: string;
+  slug: string; key: string; hook: string; name: string; need: string; title: string; description: string;
   h1: [string, string]; lead: string; forWho: string[]; gets: string[]; logic: [string, string][];
   img: string; alt: string; phone?: boolean; faq: [string, string][];
 };
 
 export const SERVICES: Service[] = [
   {
-    slug: 'websites', hook: 'Your next customer is searching right now. What do they find?', name: 'Websites', need: 'A website or digital marketing',
+    slug: 'websites', key: 'web', hook: 'Your next customer is searching right now. What do they find?', name: 'Websites', need: 'A website or digital marketing',
     title: 'Website design for small businesses in Chidambaram and Tamil Nadu | Viyaan',
     description: 'Fast, mobile-first websites that bring customers: easy to find on Google, built so a visitor can call, book or order in two taps. Free prototype and written quote in 7 days.',
     h1: ['A website that', 'brings customers.'],
@@ -19,7 +19,7 @@ export const SERVICES: Service[] = [
     faq: [['How fast can I see my website?', 'Within 7 days of telling us your idea you get a prototype to look through and a written quote. You decide afterwards.'], ['Will it work well on phones?', 'Yes. We design for the phone first, because most of your customers will open it there.'], ['Who owns the website?', 'You do. Everything is yours: the code, the design, your data and your accounts, all in your own name, with no lock-in.']],
   },
   {
-    slug: 'booking-systems', hook: 'How many times today did you type “yes, 7 PM is free”?', name: 'Booking systems', need: 'A booking or appointment system',
+    slug: 'booking-systems', key: 'book', hook: 'How many times today did you type “yes, 7 PM is free”?', name: 'Booking systems', need: 'A booking or appointment system',
     title: 'Online booking and appointment systems for turfs, clinics and salons | Viyaan',
     description: 'Online booking systems for turfs, clinics, salons and studios: customers see free slots, book and pay an advance, and get WhatsApp reminders. No double bookings. Free prototype in 7 days.',
     h1: ['Bookings that', 'run themselves.'],
@@ -31,7 +31,7 @@ export const SERVICES: Service[] = [
     faq: [['Can customers pay an advance online?', 'Yes. The advance holds the slot and the balance is paid as you decide.'], ['Does it work for a clinic as well as a turf?', 'Yes. The rules differ, for example appointment lengths and doctors instead of courts, and we build around yours.'], ['Do customers need an app?', 'No. They book from a link on their phone, with no download.']],
   },
   {
-    slug: 'business-software', hook: 'Right now, can you say exactly who needs a call back today?', name: 'Business software', need: 'Software for my business',
+    slug: 'business-software', key: 'soft', hook: 'Right now, can you say exactly who needs a call back today?', name: 'Business software', need: 'Software for my business',
     title: 'Custom business software: enquiries, customers, bills and GST in one place | Viyaan',
     description: 'Custom software for small businesses: enquiries, customers, bookings, bills and GST in one screen your team uses every day, built around how you work. Free prototype in 7 days.',
     h1: ['Software for', 'your day.'],
@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
     faq: [['Is this off-the-shelf software?', 'No. It is built around your business and your rules, so it fits how your team works.'], ['Can it handle bills and GST?', 'Yes, bills and GST sit alongside your customers and bookings.'], ['Who owns the data?', 'You do. Your customers’ details stay private and yours.']],
   },
   {
-    slug: 'ai-automation', hook: 'It is 11 PM. A customer asks if you are open. Who answers?', name: 'AI and automation', need: 'AI or workflow automation',
+    slug: 'ai-automation', key: 'ai', hook: 'It is 11 PM. A customer asks if you are open. Who answers?', name: 'AI and automation', need: 'AI or workflow automation',
     title: 'AI and WhatsApp automation for small businesses | Viyaan',
     description: 'AI assistants and workflow automation for small businesses: answers common questions on WhatsApp, takes bookings, and hands the unusual cases to your staff. Free prototype in 7 days.',
     h1: ['Answers in seconds,', 'day and night.'],
@@ -55,7 +55,7 @@ export const SERVICES: Service[] = [
     faq: [['Will it replace my staff?', 'No. It handles the repeat questions so your staff can spend time on the cases that need a person.'], ['Does it work on WhatsApp?', 'Yes. Customers keep using the app they already use.'], ['What if it does not know the answer?', 'It hands the conversation to your team instead of guessing.']],
   },
   {
-    slug: 'customer-retention', hook: 'Your best customers already know you. When did you last hear from them?', name: 'Customer retention', need: 'A customer retention system',
+    slug: 'customer-retention', key: 'ret', hook: 'Your best customers already know you. When did you last hear from them?', name: 'Customer retention', need: 'A customer retention system',
     title: 'Customer retention: renewals, win-back and review requests on autopilot | Viyaan',
     description: 'Retention systems for small businesses: renewal reminders, win-back messages and review requests go out on their own, so a one-time customer becomes a regular. Free prototype in 7 days.',
     h1: ['Customers who', 'come back.'],

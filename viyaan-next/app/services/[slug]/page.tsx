@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ZoomLayer from '@/components/ZoomLayer';
 import { SERVICES, bySlug } from '@/lib/services';
+import { getPrices, priceLine } from '@/lib/content';
 
 export function generateStaticParams() { return SERVICES.map((s) => ({ slug: s.slug })); }
 export const dynamicParams = false;
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const s = bySlug((await params).slug);
   if (!s) notFound();
+  const price = priceLine((await getPrices())?.[s.key]);
   const demo = `/contact?need=${encodeURIComponent(s.need)}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.description,
@@ -51,6 +53,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   <section aria-labelledby="h-logic">
     <h2 id="h-logic" className="disp svc__h2">How we build <em>the logic.</em></h2>
     <div className="svc__logic">{s.logic.map(([h, t]) => <div key={h} className="reveal"><b>{h}</b><p>{t}</p></div>)}</div>
+  </section>
+
+  <section className="svc__price reveal" aria-labelledby="h-p">
+    <h2 id="h-p" className="h-small">What it costs</h2>
+    <p>{price}</p>
+    <p className="muted">You get a written quote with the exact price in 7 days, free. The domain, hosting and any messaging or AI usage are billed to you directly by the providers, in your own accounts.</p>
   </section>
 
   <section aria-labelledby="h-q" className="faq">
