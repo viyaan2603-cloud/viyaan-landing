@@ -35,6 +35,8 @@ export default function Page() {
     <h2>3. How the forms work</h2>
     <p>When you press send on the enquiry form, two things happen. Your own WhatsApp or email app opens with your message written out, and you send it from there. And, once you have ticked the privacy box, we save a copy of your enquiry (name, phone or email, what you need, budget range, message, and whether you want tips and offers) in our private database, so we can reply and keep a record. Your WhatsApp or email message is handled by WhatsApp (Meta Platforms) or by your email provider and ours (Google Gmail), under their own privacy policies. The review form saves nothing on this website.</p>
 
+    <p>When you press send on the review form, your review (name, business and city if you add them, project type, rating and your words) is saved in our private database. Nothing appears on this website until we have read it and approved it, and only if you ticked the box allowing us to publish it.</p>
+
     <h2>4. Why we use your data</h2>
     <ul>
       <li>To reply to your enquiry, prepare a quote and plan your project.</li>

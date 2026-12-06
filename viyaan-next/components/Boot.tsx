@@ -1,7 +1,6 @@
 'use client';
 import { useEffect } from 'react';
 import { setupForms } from '@/lib/legacy/forms';
-import { showReviews } from '@/lib/legacy/reviews';
 import { setupConsent } from '@/lib/legacy/consent';
 
 function hasWebGL() {
@@ -70,7 +69,6 @@ export default function Boot() {
     }
 
     once('forms', setupForms);
-    once('reviews', showReviews);
     once('consent', setupConsent);
 
     return () => { cancelled = true; cleanups.splice(0).forEach((fn) => fn()); root.classList.remove('gl'); };

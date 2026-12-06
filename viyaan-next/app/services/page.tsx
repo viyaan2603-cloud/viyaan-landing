@@ -1,5 +1,6 @@
 import Logo from '@/components/Logo';
 import type { Metadata } from 'next';
+import { getPrices, priceLine } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: { absolute: "Services — websites, booking, software and AI | Viyaan" },
@@ -7,7 +8,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default function Page() {
+export default async function Page() {
+  const prices = await getPrices();
   return (
 <main id="main">
   
@@ -27,7 +29,7 @@ export default function Page() {
           <h3>Websites &amp; growth</h3>
           <p>A fast website that turns a Google search into a booking, an order or a call. Built for the phone first.</p>
           <ul><li>Websites &amp; online stores</li><li>Menus, catalogues &amp; payments</li><li>Google Business &amp; local SEO</li></ul>
-          <p className="from">From ₹15,000. What should your website do for you? The price differs based on your requirements.</p>
+          <p className="from">{priceLine(prices?.web)}</p>
           <a className="more" href="/contact?need=A%20website%20or%20digital%20marketing">Need a website? <i aria-hidden="true">→</i></a>
         </div>
       </article>
@@ -39,7 +41,7 @@ export default function Page() {
           <h3>Booking &amp; appointment systems</h3>
           <p>For turfs, clinics, salons, coaching centres and any business that runs on time slots. Customers pick a free slot and pay online. Reminders, confirmations and waitlists run on their own.</p>
           <ul><li>Online slot booking &amp; advance payment</li><li>WhatsApp reminders &amp; confirmations</li><li>Staff, court &amp; doctor calendars</li><li>Cancellations refilled from a waitlist</li></ul>
-          <p className="from">From ₹35,000. How do your bookings run today? The price differs based on your requirements.</p>
+          <p className="from">{priceLine(prices?.book)}</p>
           <a className="more" href="/contact?need=A%20booking%20or%20appointment%20system">Need a booking system? <i aria-hidden="true">→</i></a>
         </div>
       </article>
@@ -51,7 +53,7 @@ export default function Page() {
           <h3>Business software</h3>
           <p>Customers, bills and staff in one place, shaped around how your team already works.</p>
           <ul><li>CRM &amp; enquiry tracking</li><li>GST billing &amp; payments</li><li>Staff, tasks &amp; dashboards</li></ul>
-          <p className="from">From ₹75,000. What slows your team down? The price differs based on your requirements.</p>
+          <p className="from">{priceLine(prices?.soft)}</p>
           <a className="more" href="/contact?need=Software%20for%20my%20business">Need software for your business? <i aria-hidden="true">→</i></a>
         </div>
       </article>
@@ -63,7 +65,7 @@ export default function Page() {
           <h3>AI &amp; automation</h3>
           <p>Every enquiry answered in seconds, day or night. Anything important goes to a person on your team.</p>
           <ul><li>WhatsApp &amp; website chat</li><li>Automatic follow-ups</li><li>Works with your tools</li></ul>
-          <p className="from">From ₹20,000. Which questions repeat every day? The price differs based on your requirements.</p>
+          <p className="from">{priceLine(prices?.ai)}</p>
           <a className="more" href="/contact?need=AI%20or%20workflow%20automation">Need automation for your business? <i aria-hidden="true">→</i></a>
         </div>
       </article>
@@ -75,7 +77,7 @@ export default function Page() {
           <h3>Retention systems</h3>
           <p>Remind, reward and welcome customers back, automatically. For gyms, salons, clinics, cafés and tuition centres.</p>
           <ul><li>Renewal &amp; dues reminders</li><li>Loyalty points &amp; member cards</li><li>Win-back offers &amp; reviews</li></ul>
-          <p className="from">From ₹15,000. Who stopped coming back? The price differs based on your requirements.</p>
+          <p className="from">{priceLine(prices?.ret)}</p>
           <a className="more" href="/contact?need=A%20customer%20retention%20system">Losing customers? Bring them back <i aria-hidden="true">→</i></a>
         </div>
       </article>
@@ -87,7 +89,7 @@ export default function Page() {
           <h3>New products</h3>
           <p>Have an app or SaaS idea? We build a focused first version real people can use, then improve it.</p>
           <ul><li>Design &amp; prototypes</li><li>Mobile &amp; web apps</li><li>Launch &amp; support</li></ul>
-          <p className="from">Tell us your idea. We quote it after your free preview.</p>
+          <p className="from">{priceLine(prices?.new)}</p>
           <a className="more" href="/contact?need=A%20new%20product%20or%20app">Have an idea? Build it with us <i aria-hidden="true">→</i></a>
         </div>
       </article>

@@ -14,7 +14,7 @@ export default async function Content() {
   const price = new Map((prices ?? []).map((p) => [p.service_key, p]));
   return (
     <main>
-      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Content</h1><p className="muted">The words and prices on your website. Changes here are saved; they go live when the website is next published.</p></header>
+      <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>Content</h1><p className="muted">The prices, questions and reviews on your website. Changes here go live on the website within about a minute.</p></header>
 
       <h2>Starting prices</h2>
       <p className="muted small">The website always says the price differs based on the customer’s requirements. Leave the amount empty for “quoted after the free preview”.</p>
@@ -31,6 +31,7 @@ export default async function Content() {
       })}
 
       <h2>Questions and answers</h2>
+      <p className="muted small">In an answer, leave a blank line for a new paragraph and write a link as [words](/privacy). Write {"{price_web}"}, {"{price_book}"}, {"{price_soft}"}, {"{price_ai}"} or {"{price_ret}"} to show the current starting price from the list above, so it never goes out of date.</p>
       {(faqs ?? []).map((f) => (
         <details key={f.id} className="item">
           <summary>{f.question}{!f.published && <span className="pill"> hidden</span>}</summary>
@@ -55,11 +56,11 @@ export default async function Content() {
       </details>
 
       <h2>Reviews</h2>
-      <p className="muted small">Add only real reviews from real customers who agreed to be published. Never write or buy one.</p>
+      <p className="muted small">Reviews sent from the website arrive here, hidden, with the visitor's permission to publish. Publish good and bad ones as written; hide only abuse or someone else's personal details. Never write or buy one.</p>
       {!reviews?.length && <p className="empty">No reviews yet.</p>}
       {(reviews ?? []).map((r) => (
         <article key={r.id} className="item">
-          <p><b>{r.name}</b>{r.business ? `, ${r.business}` : ''} · {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)} {r.published ? <span className="pill s-won">Published</span> : <span className="pill">Hidden</span>}</p>
+          <p><b>{r.name}</b>{r.business ? `, ${r.business}` : ''}{r.service ? ` · ${r.service}` : ''} · {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)} {r.published ? <span className="pill s-won">Published</span> : r.source === 'website' ? <span className="pill s-new">Waiting for your approval</span> : <span className="pill">Hidden</span>}</p>
           <p>{r.body}</p>
           <div className="row">
             <form action={setReviewPublished}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="published" value={r.published ? '0' : '1'} /><button className="link">{r.published ? 'Hide' : 'Publish'}</button></form>

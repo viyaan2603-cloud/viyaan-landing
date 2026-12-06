@@ -235,3 +235,4 @@ h2 .small { font-size: 13px; font-weight: 500; margin-left: 10px; }
 @media print { .noprint { display: none !important; } .sheet-wrap { background: #fff; padding: 0; } .sheet { border: 0; box-shadow: none; padding: 0; max-width: none; } @page { margin: 16mm; } }
 .sheet .lockup b { color: var(--charcoal); } .sheet .lockup small { color: #6b6a63; }
 .pill.k-renewal { background: var(--paper); color: var(--gold); border: 1px solid var(--champagne-2); }
+.pill.k-review { background: var(--champagne); color: var(--charcoal-2); }

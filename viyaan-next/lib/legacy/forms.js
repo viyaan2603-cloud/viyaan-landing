@@ -1,6 +1,6 @@
 // The enquiry and review forms. The visitor's own WhatsApp or email app opens with the message written out, and
 // they press send there. The enquiry form also saves a copy to our private database (see /api/enquiry), after the
-// visitor ticks the privacy box. The review form saves nothing.
+// visitor ticks the privacy box. The review form saves the review for approval (see /api/review); nothing is shown until approved.
 import { contact } from './config.js';
 
 const wa = (contact.whatsapp || '').replace(/\D/g, '');
@@ -113,8 +113,7 @@ function setupEnquiry(form) {
 function setupReview(form) {
   const note = form.querySelector('[data-note]');
   const forget = keepDraft(form, 'viyaan-review');
-  if (!wa) form.querySelector('button[value=email]')?.remove();
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.querySelector('button[type=submit]:disabled')) return;
     const f = form.elements;
@@ -126,19 +125,27 @@ function setupReview(form) {
     if (review.length < 10) return fail(form, note, [f.review], 'Please write a few words about working with us.');
     if (!f.publish.checked) return fail(form, note, [f.publish], 'Please tick the box so we may publish your review.');
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
-    const text = [
-      'Review for Viyaan',
-      `Name: ${name}`,
-      business ? `Business: ${business}` : null,
-      `Project: ${service}`,
-      `Rating: ${rating} out of 5`,
-      '',
-      review,
-      '',
-      'I agree that Viyaan may publish my name, business, rating and review on its website.',
-    ].filter((l) => l !== null).join('\n');
     lockButtons(form);
-    if (send(e.submitter?.value, 'Review from ' + name, text, note)) forget();
+    note.textContent = 'Sending your review…';
+    let ok = false;
+    try {
+      const res = await fetch('/api/review', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, business, service, rating, review, consent: true, website: f.website?.value || '' }),
+      });
+      ok = res.ok;
+      if (res.status === 429) { note.textContent = 'You have sent a few reviews already. Please try again later.'; return; }
+    } catch { /* falls through to the message below */ }
+    if (ok) {
+      forget();
+      form.reset();
+      note.textContent = 'Thank you. Your review reached us. We will read it and add it to this page once we have checked it.';
+      return;
+    }
+    // Saving failed: keep the visitor's words and offer the old route so nothing is lost.
+    const text = ['Review for Viyaan', `Name: ${name}`, business ? `Business: ${business}` : null, `Project: ${service}`, `Rating: ${rating} out of 5`, '', review, '', 'I agree that Viyaan may publish my name, business, rating and review on its website.'].filter((l) => l !== null).join('\n');
+    if (!send('whatsapp', 'Review from ' + name, text, note)) note.textContent = 'We could not send your review just now. Please try again in a few minutes.';
+    else forget();
   });
 }
 
