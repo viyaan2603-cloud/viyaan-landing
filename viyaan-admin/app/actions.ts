@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { audit, requireAdmin } from '@/lib/auth';
 import { addDays } from '@/lib/format';
+import { INVOICE_STATUS, QUOTE_STATUS } from '@/lib/money';
 import { db } from '@/lib/supabase';
 
 const s = (f: FormData, k: string, max = 500) => String(f.get(k) ?? '').trim().slice(0, max);
@@ -208,6 +209,130 @@ export async function deleteTemplate(f: FormData) {
   await supabase.from('message_templates').delete().eq('id', id);
   await audit(supabase, user.id, 'delete', 'template', id);
   revalidatePath('/templates');
+}
+
+// ---------- money: business details, quotes, invoices, expenses ----------
+export async function saveBusiness(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  await supabase.from('business_settings').upsert({
+    id: 1, name: s(f, 'name', 160), address: s(f, 'address', 500), phone: s(f, 'phone', 30), email: s(f, 'email', 200),
+    tax_id: s(f, 'tax_id', 40), pay_details: s(f, 'pay_details', 600), terms: s(f, 'terms', 1000), updated_at: new Date().toISOString(),
+  });
+  await audit(supabase, user.id, 'save', 'business details');
+  revalidatePath('/billing/settings');
+  redirect('/billing/settings?saved=1');
+}
+// Next number for the year, like INV-2026-003. The unique column stops a clash; we try again if one happens.
+async function nextNumber(supabase: NonNullable<Awaited<ReturnType<typeof db>>>, kind: string) {
+  const prefix = (kind === 'quote' ? 'QUO-' : 'INV-') + new Date().getFullYear() + '-';
+  const { data } = await supabase.from('documents').select('number').like('number', prefix + '%').order('number', { ascending: false }).limit(1);
+  const last = Number(data?.[0]?.number?.slice(prefix.length)) || 0;
+  return prefix + String(last + 1).padStart(3, '0');
+}
+async function insertDocument(supabase: NonNullable<Awaited<ReturnType<typeof db>>>, row: Record<string, unknown>) {
+  for (let i = 0; i < 3; i++) {
+    const number = await nextNumber(supabase, String(row.kind));
+    const { data, error } = await supabase.from('documents').insert({ ...row, number }).select('id').single();
+    if (data) return data.id as string;
+    if (!error || !/duplicate|unique/i.test(error.message)) break;
+  }
+  return null;
+}
+export async function createDocument(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const kind = s(f, 'kind', 10), pid = s(f, 'project_id', 60) || null;
+  if (kind !== 'quote' && kind !== 'invoice') return;
+  let bill = '', desc = 'Services', amount = 0;
+  if (pid) {
+    const { data: p } = await supabase.from('projects').select('name,quote_amount,client_id').eq('id', pid).maybeSingle();
+    if (p) {
+      desc = p.name; amount = Number(p.quote_amount) || 0;
+      if (p.client_id) { const { data: c } = await supabase.from('clients').select('name,business,phone,email').eq('id', p.client_id).maybeSingle(); if (c) bill = [c.name, c.business, c.phone, c.email].filter(Boolean).join('\n'); }
+    }
+  }
+  const id = await insertDocument(supabase, { kind, project_id: pid, bill_to: bill, due_on: kind === 'invoice' ? addDays(7) : addDays(15) });
+  if (!id) redirect('/billing?e=1');
+  await supabase.from('doc_items').insert({ document_id: id, position: 0, description: desc.slice(0, 300), qty: 1, rate: amount });
+  await audit(supabase, user.id, 'create ' + kind, 'document', id);
+  redirect('/billing/' + id);
+}
+export async function quoteToInvoice(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const qid = s(f, 'id', 60);
+  const { data: q } = await supabase.from('documents').select('*').eq('id', qid).eq('kind', 'quote').maybeSingle();
+  if (!q) return;
+  const id = await insertDocument(supabase, { kind: 'invoice', project_id: q.project_id, bill_to: q.bill_to, tax_percent: q.tax_percent, notes: q.notes, due_on: addDays(7) });
+  if (!id) redirect('/billing?e=1');
+  const { data: items } = await supabase.from('doc_items').select('position,description,qty,rate').eq('document_id', qid);
+  if (items?.length) await supabase.from('doc_items').insert(items.map((i) => ({ ...i, document_id: id })));
+  await audit(supabase, user.id, 'quote to invoice', 'document', id);
+  redirect('/billing/' + id);
+}
+export async function saveDocument(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), tax = Math.min(100, Math.max(0, n(f, 'tax_percent')));
+  await supabase.from('documents').update({ bill_to: s(f, 'bill_to', 500), issued_on: date(f, 'issued_on') ?? undefined, due_on: date(f, 'due_on'), tax_percent: tax, notes: s(f, 'notes', 1000) }).eq('id', id);
+  await audit(supabase, user.id, 'edit', 'document', id);
+  revalidatePath('/billing/' + id);
+}
+export async function addItem(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const did = s(f, 'document_id', 60), description = s(f, 'description', 300), qty = n(f, 'qty') || 1, rate = n(f, 'rate');
+  if (!description || qty <= 0 || rate < 0) return;
+  const { count } = await supabase.from('doc_items').select('id', { count: 'exact', head: true }).eq('document_id', did);
+  if ((count ?? 0) >= 40) return;
+  await supabase.from('doc_items').insert({ document_id: did, position: count ?? 0, description, qty, rate });
+  await audit(supabase, user.id, 'add line', 'document', did);
+  revalidatePath('/billing/' + did);
+}
+export async function deleteItem(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), did = s(f, 'document_id', 60);
+  await supabase.from('doc_items').delete().eq('id', id);
+  await audit(supabase, user.id, 'remove line', 'document', did);
+  revalidatePath('/billing/' + did);
+}
+export async function setDocStatus(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), status = s(f, 'status', 12);
+  const { data: d } = await supabase.from('documents').select('kind,status,number,project_id').eq('id', id).maybeSingle();
+  if (!d || d.status === status) return;
+  if (!(d.kind === 'quote' ? QUOTE_STATUS : INVOICE_STATUS).includes(status)) return;
+  // Marking an invoice paid also records the money against the project, once.
+  if (status === 'paid' && d.status !== 'paid' && d.project_id && f.get('record') === '1') {
+    const { data: items } = await supabase.from('doc_items').select('qty,rate').eq('document_id', id);
+    const { data: doc } = await supabase.from('documents').select('tax_percent').eq('id', id).maybeSingle();
+    const { total } = (await import('@/lib/money')).totals(items ?? [], doc?.tax_percent ?? 0);
+    if (total > 0) await supabase.from('payments').insert({ project_id: d.project_id, amount: total, paid_on: new Date().toISOString().slice(0, 10), note: ('Invoice ' + d.number).slice(0, 300) });
+  }
+  await supabase.from('documents').update({ status }).eq('id', id);
+  await audit(supabase, user.id, 'status:' + status, 'document', id);
+  revalidatePath('/billing/' + id); revalidatePath('/billing'); revalidatePath('/');
+  if (d.project_id) revalidatePath('/projects/' + d.project_id);
+}
+export async function deleteDocument(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60);
+  await supabase.from('documents').delete().eq('id', id);
+  await audit(supabase, user.id, 'delete', 'document', id);
+  redirect('/billing');
+}
+const CATS = ['domain', 'hosting', 'tools', 'software', 'other'];
+export async function addExpense(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const title = s(f, 'title', 160), amount = n(f, 'amount'), category = s(f, 'category', 12), pid = s(f, 'project_id', 60) || null;
+  if (!title || amount <= 0 || !CATS.includes(category)) return;
+  const { data } = await supabase.from('expenses').insert({ title, amount, category, project_id: pid, spent_on: date(f, 'spent_on') ?? new Date().toISOString().slice(0, 10) }).select('id').single();
+  await audit(supabase, user.id, 'create', 'expense', data?.id);
+  revalidatePath('/billing/expenses'); revalidatePath('/insights'); if (pid) revalidatePath('/projects/' + pid);
+  if (f.get('back')) redirect(String(f.get('back')).startsWith('/projects/') ? String(f.get('back')) : '/billing/expenses');
+}
+export async function deleteExpense(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), pid = s(f, 'project_id', 60);
+  await supabase.from('expenses').delete().eq('id', id);
+  await audit(supabase, user.id, 'delete', 'expense', id);
+  revalidatePath('/billing/expenses'); revalidatePath('/insights'); if (pid) revalidatePath('/projects/' + pid);
 }
 
 // ---------- content ----------

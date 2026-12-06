@@ -11,6 +11,7 @@ const P = {
   proj: 'M4 5h16v14H4zM4 10h16M10 10v9',
   doc: 'M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  money: 'M3 7h18v12H3zM3 11h18M7 15h3',
   bell: 'M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 004 0',
 };
 const links = [
@@ -18,6 +19,7 @@ const links = [
   ['/enquiries', 'Enquiries', P.mail],
   ['/clients', 'Clients', P.users],
   ['/projects', 'Projects', P.proj],
+  ['/billing', 'Money', P.money],
   ['/content', 'Content', P.doc],
   ['/insights', 'Insights', P.chart],
   ['/alerts', 'Alerts', P.bell],
@@ -30,11 +32,11 @@ export default function Nav({ email }: { email: string }) {
     <nav className="nav" aria-label="Main">
       <a className="brand" href="/" aria-label="Viyaan Software & AI Studio admin, dashboard"><Lockup /></a>
       <p className="navlabel">Workspace</p>
-      <ul>{links.slice(0, 4).map(([href, label, d]) => (
+      <ul>{links.slice(0, 5).map(([href, label, d]) => (
         <li key={href}><a href={href} aria-current={on(href) ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span></a></li>))}</ul>
       <p className="navlabel">Website</p>
-      <ul>{links.slice(4).map(([href, label, d]) => (
+      <ul>{links.slice(5).map(([href, label, d]) => (
         <li key={href}><a href={href} aria-current={on(href) ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span></a></li>))}</ul>
       <form action={logout} className="who">
