@@ -785,3 +785,22 @@ p, li { text-wrap: pretty; }
 @media (max-width: 800px) { .faq > .head { grid-template-columns: 1fr; border-radius: 24px; } }
 section.faq { padding-top: 104px; }
 @media (min-width: 801px) { section.faq { padding-top: 140px; } }
+
+/* ---------- v5: no arrow circle on the demo button; warm gold lines across the whole site ---------- */
+.btn--demo i { display: none; }
+.btn--demo { padding: 0 32px; justify-content: center; }
+.btn--sm.btn--demo { padding: 0 22px; }
+.stickycta .btn--demo { justify-content: center; padding: 0 18px; }
+@media (max-width: 800px) { .btn--demo { padding: 0 18px; } }
+
+.scene::before, .promises::before, .finale__card::before, .foot::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none'%3E%3Cpath d='M-20 520 C 220 470, 380 600, 620 520 S 980 380, 1220 430' fill='none' stroke='%23c7a76c' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M-20 610 C 260 560, 460 660, 700 600 S 1040 500, 1220 540' fill='none' stroke='%23c7a76c' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.scene:nth-of-type(even)::before { transform: scaleX(-1); }
+.scene--dark::before, .foot::before { opacity: .28; }
+.scene__pin { z-index: 1; }
+.promises { position: relative; }
+.promises > * { position: relative; }
+.foot { position: relative; }
+.foot > * { position: relative; }
