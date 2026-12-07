@@ -260,7 +260,7 @@ export function advance(s: State, raw: string): Turn {
       else if (validPhone(v)) d.phone = v;
       else return { say: ['That does not look right. Please send a 10-digit phone number (or start with + and the country code), or an email address.'], state: s };
       return {
-        say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. You can ask us to delete your details at any time by email at viyaan2603@gmail.com. Privacy policy: {site}/privacy and terms: {site}/terms. Do you agree?'],
+        say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. You can ask us to delete your details at any time by email at viyaan2603@gmail.com. Please read our {site}/privacy and our {site}/terms first. Do you agree?'],
         options: [AGREE], state: { step: 'consent', data: d },
       };
     }

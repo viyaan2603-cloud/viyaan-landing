@@ -7,7 +7,7 @@ import { advance, greeting, toEnquiry, type State } from '@/lib/chatflow';
 type Msg = { from: 'bot' | 'me'; text: string };
 
 function Rich({ text }: { text: string }) {
-  return <>{text.split(/\{site\}(\/privacy|\/terms)/).map((p, i) => (p === '/privacy' || p === '/terms') ? <a key={i} href={p} target="_blank" rel="noopener">{p === '/privacy' ? '/privacy' : '/terms'}</a> : <span key={i}>{p.replace(/\{site\}/g, '')}</span>)}</>;
+  return <>{text.split(/\{site\}(\/privacy|\/terms)/).map((p, i) => (p === '/privacy' || p === '/terms') ? <a key={i} href={p} target="_blank" rel="noopener">{p === '/privacy' ? 'privacy policy' : 'terms'}</a> : <span key={i}>{p.replace(/\{site\}/g, '')}</span>)}</>;
 }
 
 export default function EnquiryChat() {

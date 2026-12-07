@@ -941,3 +941,6 @@ img[data-zoom]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4
   .chat__log p { max-width: 92%; font-size: 16px; }
   .chat__opts button { font-size: 15px; }
 }
+
+/* Links inside chat messages must look like links */
+.chat a { color: var(--gold, #8a6d36); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
