@@ -318,3 +318,12 @@ describe('messy input', () => {
     assert.ok(!(r.state.data.biz || '').includes('{site}'));
   });
 });
+
+test('the suggested need matches every ready-made problem, and is listed first', () => {
+  const want: Record<string, string> = { 'Memberships expire unnoticed': 'Customer retention', 'Double bookings and WhatsApp slot chaos': 'Booking system', 'Patients missing follow-ups': 'Customer retention', 'Hard to fill off-peak hours': 'Booking system', 'Few direct bookings': 'A website', 'Bills and GST take too long': 'Business software', 'Orders come by call and WhatsApp': 'AI automation', 'Customers do not come back': 'Customer retention', 'Fee tracking and reminders': 'Business software' };
+  for (const [pain, need] of Object.entries(want)) {
+    const group = Object.keys(GROUPS).find((g) => GROUPS[g].pains.includes(pain))!;
+    const r = advance(advance(greeting().state, group).state, pain);
+    assert.equal(r.options![0], need, pain); assert.equal(r.options!.length, NEEDS.length);
+  }
+});

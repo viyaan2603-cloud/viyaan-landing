@@ -198,7 +198,7 @@ function currentPrompt(s: State): { say: string[]; options?: string[] } | null {
   switch (s.step) {
     case 'biz': return { say: ['What kind of business do you run?'], options: BIZ };
     case 'pain': return { say: ['Which one is closest to your situation?'], options: [...GROUPS[d.group || 'Another business'].pains, 'Something else'] };
-    case 'need': return { say: ['What would you like help with?'], options: NEEDS };
+    case 'need': return { say: ['What would you like help with?'], options: needOptions((d.qa || []).find((x) => x[0] === 'Biggest problem')?.[1] ?? '') };
     case 'q': { const q = questions(d)[d.i ?? 0]; return q ? { say: [q.ask], options: q.options } : null; }
     case 'name': return { say: ['May I have your name?'] };
     case 'contact': return { say: ['What phone number (or email) can our team use to reach you?'] };
@@ -263,6 +263,20 @@ function intent(s: State, d: Data, text: string): Turn | null {
 }
 const BOT_SAY = 'I am the Viyaan assistant, an automated guide with fixed questions, not a person. Our team reads everything you share and replies personally.';
 
+// The need that usually fits the problem the visitor chose, shown first so the suggestion is right.
+const SUGGEST: [string, RegExp][] = [
+  ['Customer retention', /expire|come back|drop off|missing follow|regular customers|remembered|go elsewhere|next time|reminders? (are|is) forgotten|not return/i],
+  ['Booking system', /double book|appointment|slot|reservation|reserve|schedul|calendar|dates clash|timetable|cancel|no-?show|walk-?ins|site visits|trips are managed|off-peak|empty hours|availability/i],
+  ['A website', /find us|direct bookings|beyond the local|show to new|share online|share and update|know about our work|reach few|listings|commission|few people know|offers are hard/i],
+  ['Business software', /records|paper|stock|bills|gst|credit|udhaar|payments?|dues|fee|cash|dispatch|job cards|quotes|tracking|donations|attendance|commissions|scattered|owed/i],
+  ['AI automation', /repetitive|orders (come|arrive)|calls and whatsapp|get lost|gets lost|status again|messages arrive|leads arrive|too many places|follow-?ups/i],
+];
+export function suggestNeed(pain: string): string | null {
+  for (const [need, re] of SUGGEST) if (re.test(pain)) return need;
+  return null;
+}
+const needOptions = (pain: string) => { const n = suggestNeed(pain); return n ? [n, ...NEEDS.filter((x) => x !== n)] : NEEDS; };
+
 export function advance(s: State, raw: string): Turn {
   const input = String(raw ?? '');
   const d: Data = { ...s.data, qa: [...(s.data.qa || [])] };
@@ -291,11 +305,12 @@ export function advance(s: State, raw: string): Turn {
     case 'pain': {
       if (!text) return { say: ['A few words are enough.'], options: [...GROUPS[d.group || 'Another business'].pains, 'Something else'], state: s };
       d.qa!.push(['Biggest problem', clean(text, 300)]);
-      return { say: ['Thank you for sharing that. Now, what would you like help with?'], options: NEEDS, state: { step: 'need', data: d } };
+      const sug = suggestNeed(text);
+      return { say: [sug ? `Thank you for sharing that. For this, “${sug}” usually helps most, so it is first below. What would you like help with?` : 'Thank you for sharing that. Now, what would you like help with?'], options: needOptions(text), state: { step: 'need', data: d } };
     }
     case 'need': {
       const hit = NEEDS.find((n) => n.toLowerCase() === text.toLowerCase());
-      if (!hit) return { say: ['Please pick one of these, or choose “Not sure yet”:'], options: NEEDS, state: s };
+      if (!hit) return { say: ['Please pick one of these, or choose “Not sure yet”:'], options: currentPrompt(s)!.options, state: s };
       d.need = NEED_FULL[hit];
       const intro: Record<string, string> = {
         'A website or digital marketing': 'A website that brings customers is about making the next step obvious: call, book or order.',
