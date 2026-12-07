@@ -54,6 +54,11 @@ export default function EnquiryChat() {
         <div ref={end} />
       </div>
       {opts && !done && <div className="chat__opts">{opts.map((o) => <button key={o} type="button" onClick={() => submit(o)} disabled={busy}>{o}</button>)}</div>}
+      {done && (
+        <div className="chat__opts">
+          <button type="button" onClick={() => { const g = greeting(); setMsgs(g.say.map((t) => ({ from: 'bot' as const, text: t }))); setOpts(g.options); setState(g.state); setVal(''); setDone(false); }}>Start a new chat</button>
+        </div>
+      )}
       {!done && (
         <form className="chat__in" onSubmit={(e) => { e.preventDefault(); void submit(val); }}>
           <input value={val} onChange={(e) => setVal(e.target.value)} maxLength={1200} placeholder="Type your answer" aria-label="Your answer" autoComplete="off" disabled={busy} />
