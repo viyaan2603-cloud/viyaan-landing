@@ -5,8 +5,14 @@ import assert from 'node:assert/strict';
 
 const U = (process.env.LIVE_URL || '').replace(/\/$/, '');
 const live = U ? test : test.skip;
-const get = (p: string, init: RequestInit = {}) => fetch(U + p, { redirect: 'manual', ...init });
-const post = (p: string, body: unknown, headers: Record<string, string> = {}) => fetch(U + p, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+// Network errors are retried a few times, so a flaky connection never looks like a product failure. HTTP answers are never retried.
+const tryFetch = async (url: string, init: RequestInit): Promise<Response> => {
+  let last: unknown;
+  for (let i = 0; i < 4; i++) { try { return await fetch(url, { ...init, signal: AbortSignal.timeout(15000) }); } catch (e) { last = e; await new Promise((r) => setTimeout(r, 800 * (i + 1))); } }
+  throw last;
+};
+const get = (p: string, init: RequestInit = {}) => tryFetch(U + p, { redirect: 'manual', ...init });
+const post = (p: string, body: unknown, headers: Record<string, string> = {}) => tryFetch(U + p, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
 for (const p of ['/', '/contact', '/faq', '/terms', '/privacy', '/cookies', '/how-we-work', '/services/websites', '/services/booking-systems', '/services/business-software', '/services/ai-automation', '/services/customer-retention', '/reviews', '/blog'])
   live(`page loads: ${p}`, async () => { const r = await get(p); assert.equal(r.status, 200); });

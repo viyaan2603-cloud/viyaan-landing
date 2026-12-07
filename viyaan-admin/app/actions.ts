@@ -103,7 +103,21 @@ export async function setProjectStatus(f: FormData) {
   if (!PRJ.includes(status)) return;
   await supabase.from('projects').update({ status }).eq('id', id);
   await audit(supabase, user.id, 'status:' + status, 'project', id);
-  revalidatePath('/projects'); revalidatePath('/projects/' + id); revalidatePath('/');
+  // Finished project: the first year of care is free, so a yearly maintenance renewal is set for one year from today at 25%
+  // of the build price. It shows in Renewals with reminders. An existing one for this project is never duplicated.
+  if (status === 'done') {
+    const { data: p } = await supabase.from('projects').select('name,client_id,quote_amount').eq('id', id).maybeSingle();
+    if (p?.client_id && Number(p.quote_amount) > 0) {
+      const title = (p.name + ' — yearly maintenance').slice(0, 160);
+      const { data: have } = await supabase.from('renewals').select('id').eq('client_id', p.client_id).eq('title', title).limit(1);
+      if (!have?.length) {
+        const on = addDays(365);
+        const { data: r } = await supabase.from('renewals').insert({ title, kind: 'maintenance', client_id: p.client_id, renews_on: on, amount: Math.round(Number(p.quote_amount) * 0.25), notes: 'First year free. Then 25% of the build price a year, as in the agreement.' }).select('id').single();
+        await audit(supabase, user.id, 'auto maintenance renewal', 'renewal', r?.id);
+      }
+    }
+  }
+  revalidatePath('/projects'); revalidatePath('/projects/' + id); revalidatePath('/'); revalidatePath('/clients/renewals');
 }
 export async function saveProjectDetails(f: FormData) {
   const { supabase, user } = await requireAdmin();
@@ -446,4 +460,53 @@ export async function setTaskPriority(f: FormData) {
   await supabase.from('tasks').update({ priority: pri }).eq('id', id);
   await audit(supabase, user.id, 'priority:' + pri, 'task', id);
   revalidatePath('/projects/' + pid); revalidatePath('/projects/tasks');
+}
+// Turns a maintenance renewal into an invoice for the client. Domain and hosting renewals are paid by the client to the provider
+// directly, so only our own maintenance plans are invoiced.
+export async function invoiceRenewal(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const rid = s(f, 'id', 60);
+  const { data: r } = await supabase.from('renewals').select('title,kind,client_id,amount,renews_on').eq('id', rid).maybeSingle();
+  if (!r || r.kind !== 'maintenance' || !Number(r.amount)) return;
+  let bill = '';
+  if (r.client_id) { const { data: c } = await supabase.from('clients').select('name,business,phone,email').eq('id', r.client_id).maybeSingle(); if (c) bill = [c.name, c.business, c.phone, c.email].filter(Boolean).join('\n'); }
+  const id = await insertDocument(supabase, { kind: 'invoice', project_id: null, bill_to: bill, due_on: addDays(7), notes: 'Maintenance year starting ' + r.renews_on + '.' });
+  if (!id) redirect('/billing?e=1');
+  await supabase.from('doc_items').insert({ document_id: id, position: 0, description: ('Maintenance: ' + r.title).slice(0, 300), qty: 1, rate: Number(r.amount) });
+  await audit(supabase, user.id, 'invoice renewal', 'document', id);
+  redirect('/billing/' + id);
+}
+
+// ---------- two-step sign-in ----------
+// Step two after the password: the 6-digit code from the authenticator app.
+export async function verifyLoginCode(_: unknown, f: FormData) {
+  const supabase = await db();
+  if (!supabase) redirect('/setup');
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) redirect('/login');
+  const code = s(f, 'code', 12).replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return { error: 'Enter the 6 digits from your authenticator app.' };
+  const { data: fl } = await supabase.auth.mfa.listFactors();
+  const factor = fl?.totp?.[0];
+  if (!factor) redirect('/');
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  if (error) return { error: 'That code is not right, or it has expired. Wait for the next one and try again.' };
+  redirect('/');
+}
+// Confirms the first code after scanning the QR code. Only then is two-step sign-in switched on.
+export async function confirmMfa(_: unknown, f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const factorId = s(f, 'factor_id', 60), code = s(f, 'code', 12).replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return { error: 'Enter the 6 digits from your authenticator app.' };
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
+  if (error) return { error: 'That code is not right. Check the time on your phone and try the next code.' };
+  await audit(supabase, user.id, 'two-step on', 'account');
+  redirect('/security?on=1');
+}
+export async function removeMfa(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const factorId = s(f, 'factor_id', 60);
+  await supabase.auth.mfa.unenroll({ factorId });
+  await audit(supabase, user.id, 'two-step off', 'account');
+  redirect('/security?off=1');
 }

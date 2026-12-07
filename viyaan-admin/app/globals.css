@@ -250,3 +250,10 @@ h2 .small { font-size: 13px; font-weight: 500; margin-left: 10px; }
 .tl-kind { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
 .tl-kind.k-status { color: var(--muted); }
 .nowrap { white-space: nowrap; }
+
+/* Agreement signature block */
+.sheet-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 36px 0 8px; }
+.sheet-sign .line { margin: 38px 0 4px; border-top: 1px solid var(--ink); padding-top: 0; color: transparent; user-select: none; }
+.sheet section p { margin: 6px 0 14px; }
+.ok { color: #1f5a37; font-weight: 600; }
+.steps2 { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 6px; }

@@ -1,4 +1,4 @@
-import { addRenewal, deleteRenewal, renewRenewal } from '@/app/actions';
+import { addRenewal, deleteRenewal, invoiceRenewal, renewRenewal } from '@/app/actions';
 import ClientTabs from '@/components/ClientTabs';
 import { requireAdmin } from '@/lib/auth';
 import { day, daysLeft, inr } from '@/lib/format';
@@ -30,10 +30,11 @@ export default async function Renewals() {
           <tbody>{rows.map((r) => { const l = daysLeft(r.renews_on) ?? 0; return (
             <tr key={r.id}>
               <td><b>{r.title}</b><small className="muted"> {RENEWAL_KIND[r.kind]}</small></td>
-              <td>{r.client_id ? <a href={`/clients#c${r.client_id}`}>{cname.get(r.client_id) ?? 'Client'}</a> : '—'}</td>
+              <td>{r.client_id ? <a href={`/clients/${r.client_id}`}>{cname.get(r.client_id) ?? 'Client'}</a> : '—'}</td>
               <td>{day(r.renews_on)} <small className={l < 0 ? 'late' : l <= 7 ? 'late' : 'muted'}>{l < 0 ? `${-l} day${l === -1 ? '' : 's'} overdue` : l === 0 ? 'today' : `in ${l} day${l === 1 ? '' : 's'}`}</small></td>
               <td>{r.amount ? inr(r.amount) : '—'}</td>
               <td className="tactions">
+                {r.kind === 'maintenance' && Number(r.amount) > 0 && <form action={invoiceRenewal}><input type="hidden" name="id" value={r.id} /><button className="chip gold" aria-label={`Make an invoice for ${r.title}`}>Make invoice</button></form>}
                 <form action={renewRenewal}><input type="hidden" name="id" value={r.id} /><button className="chip go" aria-label={`Mark ${r.title} renewed for another year`}>Renewed +1 year</button></form>
                 <form action={deleteRenewal}><input type="hidden" name="id" value={r.id} /><button className="chip del" aria-label={'Delete ' + r.title}>Delete</button></form>
               </td>

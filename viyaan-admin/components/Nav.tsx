@@ -41,7 +41,7 @@ export default function Nav({ email }: { email: string }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{label}</span></a></li>))}</ul>
       <form action={logout} className="who">
         <span className="avatar" aria-hidden="true">{(email[0] || 'V').toUpperCase()}</span>
-        <span className="col1"><span className="muted" title={email}>{email}</span><button className="link">Sign out</button></span>
+        <span className="col1"><span className="muted" title={email}>{email}</span><span><a className="link" href="/security">Security</a> · <button className="link">Sign out</button></span></span>
       </form>
     </nav>
   );

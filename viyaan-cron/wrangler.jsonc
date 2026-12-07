@@ -2,6 +2,10 @@
   "name": "viyaan-cron",
   "main": "src/index.js",
   "compatibility_date": "2025-03-01",
-  "vars": { "ADMIN_URL": "https://viyaan-admin.workspace-mockup-sandbox.workers.dev" },
+  "vars": {
+    "ADMIN_URL": "https://viyaan-admin.workspace-mockup-sandbox.workers.dev",
+    "SITE_URL": "https://viyaan-site.workspace-mockup-sandbox.workers.dev"
+  },
+  "kv_namespaces": [{ "binding": "STATE", "id": "c5026186464248288abe40f168fb652f" }],
   "triggers": { "crons": ["*/5 * * * *"] }
 }

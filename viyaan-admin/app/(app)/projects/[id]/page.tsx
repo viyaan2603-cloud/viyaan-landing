@@ -34,6 +34,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
     <main>
       <p><a href="/projects">← All projects</a></p>
       <header className="pagehead"><span className="eyebrow">Viyaan</span><h1>{p.name}</h1><p className="muted">{client?.name ?? 'No client'} · due {day(p.due_date)}{late ? <> · <span className="late">{-left!} day{left === -1 ? '' : 's'} overdue</span></> : left !== null && left >= 0 && p.status !== 'done' ? ` · ${left === 0 ? 'due today' : left + ' day' + (left === 1 ? '' : 's') + ' left'}` : ''} · <span className={`pill p-${p.status}`}>{PROJECT_STATUS[p.status]}</span> <span className={`pill pr-${p.priority}`}>{PRIORITY[p.priority]} priority</span></p></header>
+      <div className="row" style={{ marginBottom: 18 }}><a className="btn gold" href={`/print/contract/${p.id}`} target="_blank" rel="noopener">Make the agreement to sign</a></div>
       {(p.live_url || p.repo_url) && <div className="row" style={{ marginBottom: 12 }}>{p.live_url && <a className="btn gold" href={p.live_url} target="_blank" rel="noopener noreferrer">Open live site</a>}{p.repo_url && <a className="btn" href={p.repo_url} target="_blank" rel="noopener noreferrer">Open code</a>}</div>}
       <form action={setProjectStatus} className="row">
         <input type="hidden" name="id" value={p.id} />
