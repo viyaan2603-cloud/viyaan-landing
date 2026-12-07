@@ -26,11 +26,11 @@ function run(biz: string, need: string, opts: { name?: string; contact?: string;
   return { t, said };
 }
 
-// ---------- 1. Every kind of business, every service: the chat completes and saves a clean brief (13 x 7 = 91 tests) ----------
+// ---------- 1. Every kind of business, every service: the chat completes and saves a clean brief (17 x 7 = 119 tests) ----------
 for (const g of Object.keys(GROUPS)) {
   for (const need of NEEDS) {
     test(`flow completes: ${g} / ${need}`, () => {
-      const { t, said } = run(g === 'Another business' ? 'photographer' : g, need);
+      const { t, said } = run(g === 'Another business' ? 'something unusual' : g, need);
       assert.equal(t.state.step, 'done');
       assert.equal(t.finished, true);
       const e = toEnquiry(t.state.data, 'test');
@@ -46,9 +46,9 @@ const MATCH: [string, string][] = [
   ['cricket turf', 'Turf or sports'], ['dental clinic', 'Clinic or health'], ['pharmacy', 'Clinic or health'], ['physiotherapy centre', 'Clinic or health'],
   ['ladies beauty parlour', 'Salon or beauty'], ['barber shop', 'Salon or beauty'], ['yoga studio', 'Gym or fitness'], ['crossfit box', 'Gym or fitness'],
   ['biryani restaurant', 'Restaurant or café'], ['cloud kitchen', 'Restaurant or café'], ['tuition centre', 'Coaching or school'], ['montessori', 'Coaching or school'],
-  ['kirana store', 'Shop or retail'], ['jewellery showroom', 'Shop or retail'], ['wedding photographer', 'Services or agency'], ['event planner', 'Services or agency'],
+  ['kirana store', 'Shop or retail'], ['jewellery showroom', 'Shop or retail'], ['wedding photographer', 'Events or photography'], ['event planner', 'Events or photography'], ['photo studio', 'Events or photography'], ['pest control', 'Services or agency'], ['pest prevention service', 'Services or agency'],
   ['real estate broker', 'Property or real estate'], ['plots and villas', 'Property or real estate'], ['homestay', 'Hotel or travel'], ['travel agency', 'Hotel or travel'],
-  ['car garage', 'Vehicle or workshop'], ['driving school', 'Vehicle or workshop'], ['wholesale trader', 'Wholesale or manufacturing'], ['dairy farm', 'Wholesale or manufacturing'],
+  ['car garage', 'Vehicle or workshop'], ['driving school', 'Vehicle or workshop'], ['wholesale trader', 'Wholesale or manufacturing'], ['dairy farm', 'Farm or agriculture'], ['poultry farm', 'Farm or agriculture'], ['organic vegetable farm', 'Farm or agriculture'], ['lorry transport', 'Transport or logistics'], ['packers and movers', 'Transport or logistics'], ['courier service', 'Transport or logistics'], ['ambulance service', 'Transport or logistics'], ['charity trust', 'Community or NGO'], ['temple committee', 'Community or NGO'], ['residents association', 'Community or NGO'], ['mango shop', 'Shop or retail'], ['food delivery', 'Restaurant or café'],
   ['something unusual', 'Another business'], ['xyz', 'Another business'],
 ];
 for (const [text, g] of MATCH) test(`classify "${text}" -> ${g}`, () => assert.equal(classifyBiz(text), g));
@@ -142,5 +142,5 @@ test('demo answer says the demo stays ours', () => { const u = advance(toAsk().s
 test('automation questions disclose provider costs up front', () => { assert.match(SRC, /paid by you directly to the providers/); });
 test('every business group has four distinct, non-empty problem options', () => { for (const [g, v] of Object.entries(GROUPS)) { assert.equal(v.pains.length, 4, g); assert.equal(new Set(v.pains).size, 4, g); assert.ok(v.pains.every((p) => p.length > 8), g); } });
 test('first screen has at most eight choices (Hick\'s law)', () => assert.ok(greeting().options!.length <= 8));
-test('no question screen has more than seven choices', () => { for (const g of Object.keys(GROUPS)) { const { t } = run(g === 'Another business' ? 'photographer' : g, 'Booking system', { first: true }); void t; } let u: Turn = greeting(); u = advance(u.state, 'turf'); assert.ok(u.options!.length <= 7); });
-test('every bot message is short enough to read on a phone', () => { for (const g of Object.keys(GROUPS)) for (const need of NEEDS) { const { said } = run(g === 'Another business' ? 'photographer' : g, need); for (const l of said) assert.ok(l.length <= 420, l.slice(0, 60)); } });
+test('no question screen has more than seven choices', () => { for (const g of Object.keys(GROUPS)) { const { t } = run(g === 'Another business' ? 'something unusual' : g, 'Booking system', { first: true }); void t; } let u: Turn = greeting(); u = advance(u.state, 'turf'); assert.ok(u.options!.length <= 7); });
+test('every bot message is short enough to read on a phone', () => { for (const g of Object.keys(GROUPS)) for (const need of NEEDS) { const { said } = run(g === 'Another business' ? 'something unusual' : g, need); for (const l of said) assert.ok(l.length <= 420, l.slice(0, 60)); } });
