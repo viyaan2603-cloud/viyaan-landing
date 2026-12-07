@@ -31,7 +31,16 @@ export default function Boot() {
     // Counts of key actions (no cookies, no personal data): see /api/track
     once('track', () => {
       const send = (e: string) => { try { navigator.sendBeacon('/api/track', JSON.stringify({ e, p: location.pathname })); } catch { /* counting is optional */ } };
-      send('view');
+      // A page view also says which website sent the visitor (host only, never the full address), any campaign
+      // tag in the link, and whether the screen is a phone, tablet or computer. No cookie, no IP, no identifier.
+      try {
+        let r = '';
+        if (document.referrer) { const h = new URL(document.referrer).host; if (h && h !== location.host) r = h.replace(/^www\./, '').slice(0, 60); }
+        const q = new URLSearchParams(location.search);
+        const u = [q.get('utm_source'), q.get('utm_medium')].filter(Boolean).join(' / ').replace(/[^\w .+\/-]/g, '').slice(0, 60);
+        const w = window.innerWidth;
+        navigator.sendBeacon('/api/track', JSON.stringify({ e: 'view', p: location.pathname, r, u, d: w < 600 ? 'phone' : w < 1024 ? 'tablet' : 'computer' }));
+      } catch { /* counting is optional */ }
       document.addEventListener('click', (ev) => {
         const a = (ev.target as HTMLElement).closest?.('a, img[data-zoom]') as HTMLElement | null;
         if (!a) return;

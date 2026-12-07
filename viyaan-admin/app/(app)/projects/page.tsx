@@ -1,4 +1,5 @@
 import { addProject } from '@/app/actions';
+import ProjectTabs from '@/components/ProjectTabs';
 import { requireAdmin } from '@/lib/auth';
 import { day, daysLeft, inr, PRIORITY, PROJECT_STATUS } from '@/lib/format';
 
@@ -23,6 +24,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   return (
     <main>
       <header className="pagehead"><span className="eyebrow">Delivery</span><h1>Projects</h1><p className="muted">Everything you are building, in one calm place.</p></header>
+      <ProjectTabs on="projects" />
       <section className="figs five" aria-label="Summary">
         <a className="fig green" href="/projects"><h2>Total projects</h2><p className="big">{total}</p></a>
         <a className="fig" href="/projects?s=done"><h2>Finished</h2><p className="big">{n('done')}</p></a>

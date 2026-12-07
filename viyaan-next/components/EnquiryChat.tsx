@@ -24,6 +24,8 @@ export default function EnquiryChat() {
   async function submit(text: string) {
     if (busy || done || !text.trim()) return;
     setVal('');
+    // Counts only that the chat was started or finished. Nothing the visitor types is sent here.
+    if (state.step === 'biz') { try { navigator.sendBeacon('/api/track', JSON.stringify({ e: 'chat_start', p: location.pathname })); } catch { /* counting is optional */ } }
     const turn = advance(state, text);
     const shown = state.step === 'contact' ? text : text;
     setMsgs((m) => [...m, { from: 'me', text: shown }]);
@@ -38,6 +40,7 @@ export default function EnquiryChat() {
       } catch { /* shown below */ }
       if (!ok) { setBusy(false); setMsgs((m) => [...m, { from: 'bot', text: 'Sorry, that did not send. Please tap “I agree” again, or message us on WhatsApp at +91 73391 29828.' }]); setOpts(['I agree']); return; }
       setDone(true);
+      try { navigator.sendBeacon('/api/track', JSON.stringify({ e: 'chat_done', p: location.pathname })); } catch { /* counting is optional */ }
     } else setState(turn.state);
     setMsgs((m) => [...m, ...say.map((t) => ({ from: 'bot' as const, text: t }))]);
     setOpts(turn.options);

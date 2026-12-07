@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { convertToClient, deleteEnquiry, saveEnquiryNotes, setEnquiryStatus, setFollowUp } from '@/app/actions';
 import { requireAdmin } from '@/lib/auth';
-import { day, daysLeft, ENQUIRY_STATUS, fill, waLink } from '@/lib/format';
+import Timeline from '@/components/Timeline';
+import { day, daysLeft, ENQUIRY_STATUS, fill, sourceOf, waLink } from '@/lib/format';
 
 export const metadata = { title: 'Enquiry' };
 
@@ -11,6 +12,7 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
   const { data: e } = await supabase.from('enquiries').select('*').eq('id', id).maybeSingle();
   if (!e) notFound();
   const { data: tpls } = await supabase.from('message_templates').select('id,title,body').eq('kind', 'enquiry').order('position').order('created_at');
+  const { data: acts } = await supabase.from('activities').select('id,created_at,kind,body').eq('entity', 'enquiry').eq('entity_id', id).order('created_at', { ascending: false }).limit(100);
   const wa = waLink(e.phone);
   const fl = daysLeft(e.follow_up_on);
   const vars = { name: e.name.split(/\s+/)[0], need: e.need ?? 'your project' };
@@ -30,6 +32,7 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
           <h2>What they wrote</h2>
           <p className="quote">{e.message}</p>
           <dl className="facts">
+            <dt>Came from</dt><dd>{sourceOf(e.message)}</dd>
             <dt>Needs</dt><dd>{e.need ?? '—'}</dd>
             <dt>Budget</dt><dd>{e.budget ?? '—'}</dd>
             <dt>Phone</dt><dd>{e.phone ? <>{e.phone} {wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}</> : '—'}</dd>
@@ -68,6 +71,7 @@ export default async function Enquiry({ params }: { params: Promise<{ id: string
           <p className="muted small">Deleting removes it for good. The privacy policy promises deletion within 3 months of last contact for enquiries that do not become a project.</p>
         </div>
       </section>
+      <Timeline entity="enquiry" id={e.id} rows={acts ?? []} />
       <section aria-label="Reply templates">
         <h2>Reply with a template <a className="small" href="/templates">Edit wording</a></h2>
         {!wa ? <p className="muted">Add a phone number to send on WhatsApp. {e.email ? 'You can still reply by email above.' : ''}</p> : !tpls?.length ? <p className="muted">No templates yet.</p> : (

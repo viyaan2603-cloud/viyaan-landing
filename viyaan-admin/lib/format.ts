@@ -28,3 +28,10 @@ export const waLink = (phone: string | null | undefined, text?: string) => {
 // Fills {name}, {need} and similar into a template. Unknown words are left as they are.
 export const fill = (body: string, vars: Record<string, string>) => body.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 export const addDays = (n: number) => new Date(Date.now() + 5.5 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
+// Where an enquiry came from, read from the "(Sent through …)" line the chat and the Telegram bot add to the brief.
+export const sourceOf = (message: string | null | undefined) => {
+  const m = /\(Sent through ([^)]{1,80})\)/i.exec(message ?? '');
+  if (!m) return 'Contact form';
+  const t = m[1].toLowerCase();
+  return t.includes('telegram') ? 'Telegram bot' : t.includes('chat') ? 'Website chat' : m[1];
+};

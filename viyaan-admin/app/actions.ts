@@ -44,8 +44,9 @@ export async function setEnquiryStatus(f: FormData) {
     if (cur && !cur.follow_up_on) patch.follow_up_on = addDays(status === 'quoted' ? 3 : 2);
   }
   await supabase.from('enquiries').update(patch).eq('id', id);
+  await supabase.from('activities').insert({ entity: 'enquiry', entity_id: id, kind: 'status', body: 'Status changed to ' + status.replace('_', ' ') });
   await audit(supabase, user.id, 'status:' + status, 'enquiry', id);
-  revalidatePath('/enquiries'); revalidatePath('/');
+  revalidatePath('/enquiries'); revalidatePath('/enquiries/' + id); revalidatePath('/');
 }
 export async function saveEnquiryNotes(f: FormData) {
   const { supabase, user } = await requireAdmin();
@@ -146,9 +147,9 @@ export async function deleteProject(f: FormData) {
 export async function addTask(f: FormData) {
   const { supabase, user } = await requireAdmin();
   const pid = s(f, 'project_id', 60), title = s(f, 'title', 200); if (!title) return;
-  const { data } = await supabase.from('tasks').insert({ project_id: pid, title, due_date: s(f, 'due_date', 12) || null }).select('id').single();
+  const { data } = await supabase.from('tasks').insert({ project_id: pid, title, due_date: date(f, 'due_date'), priority: PRI.includes(s(f, 'priority', 8)) ? s(f, 'priority', 8) : 'normal' }).select('id').single();
   await audit(supabase, user.id, 'create', 'task', data?.id);
-  revalidatePath('/projects/' + pid);
+  revalidatePath('/projects/' + pid); revalidatePath('/projects/tasks'); revalidatePath('/projects/upcoming');
 }
 export async function moveTask(f: FormData) {
   const { supabase, user } = await requireAdmin();
@@ -156,14 +157,14 @@ export async function moveTask(f: FormData) {
   if (!TSK.includes(status)) return;
   await supabase.from('tasks').update({ status }).eq('id', id);
   await audit(supabase, user.id, 'status:' + status, 'task', id);
-  revalidatePath('/projects/' + pid); revalidatePath('/projects');
+  revalidatePath('/projects/' + pid); revalidatePath('/projects'); revalidatePath('/projects/tasks'); revalidatePath('/projects/upcoming');
 }
 export async function deleteTask(f: FormData) {
   const { supabase, user } = await requireAdmin();
   const id = s(f, 'id', 60), pid = s(f, 'project_id', 60);
   await supabase.from('tasks').delete().eq('id', id);
   await audit(supabase, user.id, 'delete', 'task', id);
-  revalidatePath('/projects/' + pid);
+  revalidatePath('/projects/' + pid); revalidatePath('/projects/tasks'); revalidatePath('/projects/upcoming');
 }
 export async function addPayment(f: FormData) {
   const { supabase, user } = await requireAdmin();
@@ -418,4 +419,31 @@ export async function sendTestAlert() {
   const ok = await notifyOwner('Test alert from Viyaan admin. If you can read this on your phone, enquiry alerts will reach you.');
   await audit(supabase, user.id, ok ? 'test alert sent' : 'test alert failed', 'alerts');
   redirect('/alerts?sent=' + (ok ? '1' : '0'));
+}
+
+// ---------- timeline and client details ----------
+const KIND = ['note', 'call', 'whatsapp', 'email', 'meeting'];
+export async function addActivity(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const entity = s(f, 'entity', 10), id = s(f, 'entity_id', 60), kind = s(f, 'kind', 12), body = s(f, 'body', 2000);
+  if ((entity !== 'enquiry' && entity !== 'client') || !KIND.includes(kind) || !body) return;
+  await supabase.from('activities').insert({ entity, entity_id: id, kind, body });
+  if (entity === 'enquiry') await supabase.from('enquiries').update({ last_contact_at: new Date().toISOString() }).eq('id', id);
+  await audit(supabase, user.id, 'activity:' + kind, entity, id);
+  revalidatePath(entity === 'client' ? '/clients/' + id : '/enquiries/' + id);
+}
+export async function updateClient(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), name = s(f, 'name', 120); if (!name) return;
+  await supabase.from('clients').update({ name, business: s(f, 'business', 160) || null, phone: s(f, 'phone', 30) || null, email: s(f, 'email', 200) || null, notes: s(f, 'notes', 8000) }).eq('id', id);
+  await audit(supabase, user.id, 'update', 'client', id);
+  revalidatePath('/clients/' + id); revalidatePath('/clients');
+}
+export async function setTaskPriority(f: FormData) {
+  const { supabase, user } = await requireAdmin();
+  const id = s(f, 'id', 60), pri = s(f, 'priority', 8), pid = s(f, 'project_id', 60);
+  if (!PRI.includes(pri)) return;
+  await supabase.from('tasks').update({ priority: pri }).eq('id', id);
+  await audit(supabase, user.id, 'priority:' + pri, 'task', id);
+  revalidatePath('/projects/' + pid); revalidatePath('/projects/tasks');
 }

@@ -44,4 +44,4 @@ live('track: other origin is refused', async () => assert.ok([403, 400].includes
 
 // Legal pages carry the new business terms
 live('terms mention maintenance, refund and notice', async () => { const t = await (await get('/terms')).text(); assert.match(t, /25%/); assert.match(t, /30 days/); assert.match(t, /No commission/i); });
-live('privacy mentions the chat and Telegram', async () => { const t = await (await get('/privacy')).text(); assert.match(t, /Telegram/); assert.match(t, /I agree/); });
+live('privacy mentions the chat and Telegram', async () => { const t = await (await get('/privacy')).text(); assert.match(t, /Telegram/); assert.match(t, /I agree/); assert.match(t, /phone, tablet or computer/); });
