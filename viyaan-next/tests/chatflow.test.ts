@@ -227,3 +227,33 @@ test('a finished chat that included a mid-chat question saves it in the brief', 
   assert.ok(u.finished);
   assert.match(toEnquiry(u.state.data, 'the website chat').message, /Asked, and answered by the guide: how much time would it take to complete/);
 });
+
+// ---------- 2D. The conversation reads like a person who knows the business ----------
+const walk = (group: string, need: string) => {
+  let u = greeting(); u = advance(u.state, group === 'Another business' ? 'something unusual' : group); u = advance(u.state, GROUPS[group].pains[0]); u = advance(u.state, need);
+  assert.equal(u.state.step, 'q', 'the chat reached the questions');
+  const bot: string[] = [...u.say]; let n = 0;
+  while (u.state.step === 'q' && n++ < 20) { u = advance(u.state, u.options?.[0] || 'Not sure'); bot.push(...u.say); }
+  return bot;
+};
+for (const g of Object.keys(GROUPS)) {
+  test(`${g}: no question is asked twice in one chat`, () => {
+    for (const need of NEEDS) { const bot = walk(g, need).filter((l) => /\?$/.test(l)); assert.equal(new Set(bot).size, bot.length, g + ' / ' + need); }
+  });
+  test(`${g}: the booking questions use this business's own words`, () => {
+    const text = walk(g, 'Booking system').join(' ');
+    assert.match(text, new RegExp('How many ' + (g === 'Another business' ? 'staff or rooms' : '[a-z ,]+') + ' take bookings'));
+    if (g !== 'Turf or sports') assert.doesNotMatch(text, /courts, rooms, tables or staff/);
+  });
+}
+test('a clinic is asked about patients and doctors, never customers and courts', () => {
+  const text = walk('Clinic or health', 'Booking system').join(' ');
+  assert.match(text, /patients book/); assert.match(text, /doctors, rooms or chairs take bookings/); assert.match(text, /if a patient cancels/); assert.doesNotMatch(text, /courts/);
+});
+test('a school is asked about students and teachers', () => { const text = walk('Coaching or school', 'Booking system').join(' '); assert.match(text, /students book/); assert.match(text, /teachers or batches/); });
+test('"Not sure yet" does not ask the biggest-problem question again', () => { const text = walk('Turf or sports', 'Not sure yet').join(' '); assert.doesNotMatch(text, /biggest problem/i); assert.match(text, /what would be different/); });
+test('each question arrives as one message, with its short reason inside it', () => {
+  let u = greeting(); u = advance(u.state, 'Salon or beauty'); u = advance(u.state, GROUPS['Salon or beauty'].pains[0]); u = advance(u.state, 'Booking system');
+  while (u.state.step === 'q') { u = advance(u.state, u.options?.[0] || 'Not sure'); if (u.state.step === 'q') assert.equal(u.say.length, 1); }
+});
+test('the greeting tells people they can type a question at any time', () => assert.match(greeting().say.join(' '), /just type it/));

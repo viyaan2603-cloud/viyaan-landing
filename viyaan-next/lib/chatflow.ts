@@ -54,7 +54,28 @@ const DONE_ASK = 'No, that is all';
 export const START: State = { step: 'biz', data: {} };
 
 const TODAY: Q = { id: 'How it runs today', ask: 'How do you handle this today?', why: 'Knowing how it runs today helps us see what to keep and what to improve.', options: ['WhatsApp and calls', 'Notebook or Excel', 'Another software', 'Nothing yet'] };
-const SIZE: Q = { id: 'Size', ask: 'Roughly how many customers or bookings do you handle in a week?', why: 'This tells us how big the system needs to be. A rough number is fine.', options: ['Under 50', '50 to 200', 'More than 200'] };
+// The words each kind of business actually uses, so a clinic is asked about patients and doctors, not "customers" and "courts".
+const NOUN: Record<string, { who: string; one: string; units: string }> = {
+  'Turf or sports': { who: 'players', one: 'player', units: 'courts or fields' },
+  'Clinic or health': { who: 'patients', one: 'patient', units: 'doctors, rooms or chairs' },
+  'Salon or beauty': { who: 'customers', one: 'customer', units: 'stylists or chairs' },
+  'Gym or fitness': { who: 'members', one: 'member', units: 'trainers or classes' },
+  'Restaurant or café': { who: 'guests', one: 'guest', units: 'tables or sections' },
+  'Coaching or school': { who: 'students', one: 'student', units: 'teachers or batches' },
+  'Shop or retail': { who: 'customers', one: 'customer', units: 'counters or staff' },
+  'Services or agency': { who: 'clients', one: 'client', units: 'team members' },
+  'Property or real estate': { who: 'buyers and tenants', one: 'buyer or tenant', units: 'agents or properties' },
+  'Hotel or travel': { who: 'guests', one: 'guest', units: 'rooms or vehicles' },
+  'Vehicle or workshop': { who: 'customers', one: 'customer', units: 'bays or mechanics' },
+  'Wholesale or manufacturing': { who: 'buyers', one: 'buyer', units: 'lines or dispatch staff' },
+  'Events or photography': { who: 'clients', one: 'client', units: 'photographers or teams' },
+  'Farm or agriculture': { who: 'buyers', one: 'buyer', units: 'fields or batches' },
+  'Transport or logistics': { who: 'customers', one: 'customer', units: 'vehicles or drivers' },
+  'Community or NGO': { who: 'members', one: 'member', units: 'volunteers or programmes' },
+  'Another business': { who: 'customers', one: 'customer', units: 'staff or rooms' },
+};
+const noun = (g?: string) => NOUN[g || ''] || NOUN['Another business'];
+const sizeQ = (g?: string): Q => ({ id: 'Size', ask: `Roughly how many ${noun(g).who} do you serve in a week?`, why: 'This tells us how big the system needs to be. A rough number is fine.', options: ['Under 50', '50 to 200', 'More than 200'] });
 const WHEN: Q = { id: 'Timing', ask: 'When would you like to have it ready?', why: 'We would rather plan a date honestly than promise one we cannot keep.', options: ['As soon as possible', 'In 1 to 2 months', 'Just exploring'] };
 
 const bookWhat = (biz: string): Q => {
@@ -70,7 +91,7 @@ const bookWhat = (biz: string): Q => {
     'Services or agency': ['Site visits or jobs', 'Event or shoot dates', 'Consultations'],
     'Property or real estate': ['Site visits', 'Rental bookings', 'Consultations'],
   };
-  return { id: 'What customers book', ask: 'What do your customers book?', why: 'The booking rules are the heart of the system, so we start there.', options: map[biz] };
+  return { id: 'What customers book', ask: `What do your ${noun(biz).who} book?`, why: 'The booking rules are the heart of the system, so we start there.', options: map[biz] };
 };
 
 const BY_NEED: Record<string, (biz: string) => Q[]> = {
@@ -81,10 +102,10 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
     TODAY,
   ],
   'A booking or appointment system': (biz) => [
-    ...(bookWhat(biz).options ? [bookWhat(biz)] : [{ id: 'What customers book', ask: 'What do your customers book? For example a slot, a table, a class or an appointment.', why: 'The booking rules are the heart of the system, so we start there.' }]),
-    { id: 'Number of courts, rooms or staff', ask: 'How many courts, rooms, tables or staff members take bookings?', why: 'Each one has its own calendar, so the count matters.' },
-    { id: 'Advance payment', ask: 'Would you like customers to pay an advance online to hold a slot?', why: 'An advance usually reduces no-shows. It is your choice.', options: ['Yes', 'No', 'Not sure'] },
-    { id: 'Cancellation rule', ask: 'What is your rule today if a customer cancels or does not come?', why: 'We write your own rules into the system, so we need to hear them.' },
+    ...(bookWhat(biz).options ? [bookWhat(biz)] : [{ id: 'What customers book', ask: `What do your ${noun(biz).who} book? For example a slot, a table, a class or an appointment.`, why: 'The booking rules are the heart of the system, so we start there.' }]),
+    { id: 'How many take bookings', ask: `How many ${noun(biz).units} take bookings?`, why: 'Each one has its own calendar, so the count matters.' },
+    { id: 'Advance payment', ask: `Would you like ${noun(biz).who} to pay an advance online to hold a slot?`, why: 'An advance usually reduces no-shows. It is your choice.', options: ['Yes', 'No', 'Not sure'] },
+    { id: 'Cancellation rule', ask: `What is your rule today if a ${noun(biz).one} cancels or does not come?`, why: 'We write your own rules into the system, so we need to hear them.' },
     TODAY,
   ],
   'Software for my business': () => [
@@ -100,8 +121,8 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
     { id: 'Who answers today', ask: 'Who handles those messages today, and how many a day roughly?', why: 'This helps us judge what is worth automating.' },
     { id: 'Costs understood', ask: 'To be open with you: messaging and AI usage are paid by you directly to the providers, in your own accounts, and we take no commission. Is that fine with you?', why: 'We prefer you hear this now rather than later.', options: ['Yes, that is fine', 'I would like to know more'] },
   ],
-  'A customer retention system': () => [
-    { id: 'Customer records', ask: 'Do you keep your customers’ phone numbers and visit history anywhere?', why: 'Bringing customers back starts with knowing who they are.', options: ['In a system', 'In a notebook or phone', 'Not really'] },
+  'A customer retention system': (biz) => [
+    { id: 'Customer records', ask: `Do you keep your ${noun(biz).who}’ phone numbers and visit history anywhere?`, why: 'Bringing customers back starts with knowing who they are.', options: ['In a system', 'In a notebook or phone', 'Not really'] },
     { id: 'Bring back', ask: 'Who would you most like to bring back? For example lapsed customers, birthdays, repeat purchases.', why: 'We would focus on the one that matters most to your business first.' },
     { id: 'Return rhythm', ask: 'How often does a good customer normally come back?', why: 'This tells us when a reminder should go out.', options: ['Every week', 'Every month', 'A few times a year', 'Not sure'] },
     TODAY,
@@ -112,7 +133,7 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
     { id: 'Similar things', ask: 'Have you seen anything similar? What would yours do differently?', why: 'It helps us understand what you expect.' },
   ],
   'Not sure yet': () => [
-    { id: 'Biggest problem', ask: 'What is the biggest problem in your business right now?', why: 'That is fine. Many people start without knowing the answer. We can work it out from the problem.' },
+    { id: 'A good result', ask: 'If this went well, what would be different in your business a few months from now?', why: 'Picturing the result helps us aim at the right thing.' },
     { id: 'Time sink', ask: 'What takes most of your time each day?', why: 'The answer often shows what to fix first.' },
     TODAY,
   ],
@@ -120,7 +141,7 @@ const BY_NEED: Record<string, (biz: string) => Q[]> = {
 
 function questions(d: Data): Q[] {
   const list = (BY_NEED[d.need || ''] || BY_NEED['Not sure yet'])(d.group || '');
-  return [...list, SIZE, WHEN, { id: 'Budget', ask: 'Do you have a budget in mind? It is fine to skip. Prices depend on what you need, and every project gets a written quote before any work starts.', why: undefined, options: ['Under ₹25,000', '₹25,000 to ₹75,000', 'More than ₹75,000', 'Not sure yet'] }];
+  return [...list, sizeQ(d.group), WHEN, { id: 'Budget', ask: 'Do you have a budget in mind? It is fine to skip. Prices depend on what you need, and every project gets a written quote before any work starts.', why: undefined, options: ['Under ₹25,000', '₹25,000 to ₹75,000', 'More than ₹75,000', 'Not sure yet'] }];
 }
 
 const FAQ: { keys: RegExp; say: string }[] = [
@@ -147,14 +168,14 @@ export const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.
 
 export function greeting(): Turn {
   return {
-    say: ['Hello, and thank you for getting in touch. I am the Viyaan assistant. I cannot answer everything, but I will ask a few questions about your business so we understand what you need, and I will explain as we go.', 'First, what kind of business do you run?'],
+    say: ['Hello, and thank you for getting in touch. I am the Viyaan assistant. I cannot answer everything, but I will ask a few questions about your business so we understand what you need, and I will explain as we go. If you have a question at any point, just type it.', 'First, what kind of business do you run?'],
     options: BIZ, state: START,
   };
 }
 
 function ask(d: Data, i: number): Turn {
   const q = questions(d)[i];
-  return { say: [q.why ? `${q.why}` : '', q.ask].filter(Boolean), options: q.options, state: { step: 'q', data: { ...d, i } } };
+  return { say: [q.why ? `${q.why} ${q.ask}` : q.ask], options: q.options, state: { step: 'q', data: { ...d, i } } };
 }
 const askAnything = (d: Data, lead: string, again = false): Turn => ({ say: [lead, again ? 'Anything else you would like to ask?' : 'Would you like to ask anything before we finish? Tap a topic or type your question.'], options: askOptions, state: { step: 'ask', data: d } });
 
