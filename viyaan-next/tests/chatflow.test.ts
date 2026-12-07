@@ -144,3 +144,15 @@ test('every business group has four distinct, non-empty problem options', () => 
 test('first screen has at most eight choices (Hick\'s law)', () => assert.ok(greeting().options!.length <= 8));
 test('no question screen has more than seven choices', () => { for (const g of Object.keys(GROUPS)) { const { t } = run(g === 'Another business' ? 'something unusual' : g, 'Booking system', { first: true }); void t; } let u: Turn = greeting(); u = advance(u.state, 'turf'); assert.ok(u.options!.length <= 7); });
 test('every bot message is short enough to read on a phone', () => { for (const g of Object.keys(GROUPS)) for (const need of NEEDS) { const { said } = run(g === 'Another business' ? 'something unusual' : g, need); for (const l of said) assert.ok(l.length <= 420, l.slice(0, 60)); } });
+
+// ---------- 2B. The named-business catalog: every name is matched to its own group ----------
+import { CATALOG, CATALOG_SIZE } from '../lib/businesses.ts';
+test(`the catalog has at least 300 business types (${CATALOG_SIZE})`, () => assert.ok(CATALOG_SIZE >= 300, String(CATALOG_SIZE)));
+test('every catalog group exists and no name is listed twice', () => {
+  const seen = new Set<string>();
+  for (const [g, names] of Object.entries(CATALOG)) { assert.ok(GROUPS[g], g); for (const n of names) { assert.ok(!seen.has(n), 'duplicate ' + n); seen.add(n); } }
+});
+for (const [g, names] of Object.entries(CATALOG)) for (const n of names) {
+  test(`catalog "${n}" -> ${g}`, () => assert.equal(classifyBiz(n), g));
+  test(`catalog "my ${n} in Chidambaram" -> ${g}`, () => assert.equal(classifyBiz(`my ${n} in Chidambaram`), g));
+}

@@ -11,6 +11,7 @@ export type State = { step: Step; data: Data };
 export type Turn = { say: string[]; options?: string[]; state: State; finished?: boolean };
 type Q = { id: string; ask: string; why?: string; options?: string[] };
 
+import { catalogMatch } from './businesses.ts';
 // Every kind of business falls into one of these groups. The buttons show the first eight; anything typed is matched by keyword.
 type Group = { keys: RegExp; pains: string[] };
 export const GROUPS: Record<string, Group> = {
@@ -38,6 +39,8 @@ const PRIORITY = ['Hotel or travel', 'Transport or logistics', 'Vehicle or works
 export function classifyBiz(text: string): string {
   const t = text.trim();
   if (GROUPS[t] && t !== 'Another business') return t;
+  const named = catalogMatch(t);
+  if (named) return named;
   for (const g of PRIORITY) if (GROUPS[g].keys.test(t)) return g;
   return 'Another business';
 }
