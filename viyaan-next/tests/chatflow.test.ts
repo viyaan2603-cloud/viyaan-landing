@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { advance, greeting, toEnquiry, classifyBiz, validPhone, validEmail, GROUPS, BIZ, NEEDS, AGREE, type State, type Turn } from '../lib/chatflow.ts';
+import { advance, greeting, toEnquiry, classifyBiz, looksLikeQuestion, validPhone, validEmail, GROUPS, BIZ, NEEDS, AGREE, type State, type Turn } from '../lib/chatflow.ts';
 
 const SRC = readFileSync(new URL('../lib/chatflow.ts', import.meta.url), 'utf8');
 const NEED_FULL = ['A website or digital marketing', 'A booking or appointment system', 'Software for my business', 'AI or workflow automation', 'A customer retention system', 'A new product or app', 'Not sure yet'];
@@ -156,3 +156,74 @@ for (const [g, names] of Object.entries(CATALOG)) for (const n of names) {
   test(`catalog "${n}" -> ${g}`, () => assert.equal(classifyBiz(n), g));
   test(`catalog "my ${n} in Chidambaram" -> ${g}`, () => assert.equal(classifyBiz(`my ${n} in Chidambaram`), g));
 }
+
+// ---------- 2C. Questions typed in the middle of the chat are answered, not saved as answers ----------
+const atStep = (step: 'pain' | 'need' | 'q' | 'name' | 'contact'): Turn => {
+  let u = greeting(); u = advance(u.state, 'cricket turf');
+  if (step === 'pain') return u;
+  u = advance(u.state, GROUPS['Turf or sports'].pains[0]);
+  if (step === 'need') return u;
+  u = advance(u.state, 'Booking system');
+  if (step === 'q') return u;
+  while (u.state.step === 'q') u = advance(u.state, 'Not sure');
+  u = advance(u.state, 'No');
+  if (step === 'name') return u;
+  u = advance(u.state, 'Ravi');
+  return u;
+};
+const QUESTIONS: [string, RegExp][] = [
+  ['how much time would it take to complete', /cannot give a date/],
+  ['how long will the project take?', /cannot give a date/],
+  ['what happens after launch', /first year of maintenance is free/],
+  ['do I own the code', /yours once the project is paid/],
+  ['can I cancel later', /30 days/],
+  ['how much does it cost', /written before any work starts|quoted in writing/],
+  ['who pays for the whatsapp messages', /paid by you directly/],
+  ['will I get a demo first', /free/],
+];
+for (const step of ['pain', 'need', 'q', 'name', 'contact'] as const) {
+  for (const [q, answer] of QUESTIONS) {
+    test(`question at the ${step} step: "${q}" is answered and the step is kept`, () => {
+      const before = atStep(step);
+      const t = advance(before.state, q);
+      assert.match(t.say.join(' '), answer);
+      assert.equal(t.state.step, before.state.step);
+      assert.equal(t.state.data.i, before.state.data.i);
+      assert.equal(t.state.data.name, before.state.data.name);
+      assert.equal(t.state.data.phone, before.state.data.phone);
+      assert.deepEqual(t.state.data.qa!.slice(0, before.state.data.qa!.length), before.state.data.qa);
+      assert.deepEqual(t.state.data.qa!.at(-1), ['Asked, and answered by the guide', q]);
+      assert.ok(t.say.length >= 2, 'the waiting question is shown again');
+      assert.deepEqual(t.options, before.options);
+    });
+  }
+}
+test('an unknown question is noted for the team and the chat carries on', () => {
+  const before = atStep('q');
+  const t = advance(before.state, 'what colour is the sky today');
+  assert.match(t.say.join(' '), /noted it down/);
+  assert.equal(t.state.step, 'q');
+  assert.equal(t.state.data.i, before.state.data.i);
+  assert.deepEqual(t.state.data.qa!.at(-1), ['Question asked', 'what colour is the sky today']);
+});
+test('a question is never saved as the visitor name', () => { const t = advance(atStep('name').state, 'how much does it cost'); assert.equal(t.state.step, 'name'); assert.equal(t.state.data.name, undefined); });
+test('a question is never saved as the contact', () => { const t = advance(atStep('contact').state, 'how long will it take'); assert.equal(t.state.step, 'contact'); assert.equal(t.state.data.phone, undefined); assert.equal(t.state.data.email, undefined); });
+for (const ans of ['3 courts', 'do not know', 'Not sure yet', 'about 10 staff', 'we have two grounds', 'what we need is simple', 'Yes']) {
+  test(`an ordinary answer "${ans}" is still saved as an answer`, () => {
+    const before = atStep('q');
+    const t = advance(before.state, ans);
+    assert.equal(t.state.data.qa!.at(-1)![1], ans);
+    assert.equal((t.state.data.i ?? 0), (before.state.data.i ?? 0) + 1);
+  });
+}
+test('typing an option word for word is an answer, not a question', () => { const before = atStep('need'); const t = advance(before.state, 'Booking system'); assert.equal(t.state.step, 'q'); });
+test('one or two words with a question mark are handled', () => { assert.equal(looksLikeQuestion('price?'), false); assert.equal(looksLikeQuestion('how much?'), true); assert.equal(looksLikeQuestion('ok'), false); });
+test('a long pasted block is not treated as a question', () => assert.equal(looksLikeQuestion('what '.repeat(100)), false));
+test('questions answered mid-chat still contain no time promise', () => { for (const [q] of QUESTIONS) { const t = advance(atStep('q').state, q); assert.doesNotMatch(t.say.join(' '), /within \d+|in \d+ (hours|days)|guarantee/i); } });
+test('a finished chat that included a mid-chat question saves it in the brief', () => {
+  let u = atStep('q'); u = advance(u.state, 'how much time would it take to complete');
+  while (u.state.step === 'q') u = advance(u.state, 'Not sure');
+  u = advance(u.state, 'No'); u = advance(u.state, 'Ravi'); u = advance(u.state, '9000000001'); u = advance(u.state, AGREE);
+  assert.ok(u.finished);
+  assert.match(toEnquiry(u.state.data, 'the website chat').message, /Asked, and answered by the guide: how much time would it take to complete/);
+});

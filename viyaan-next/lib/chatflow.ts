@@ -158,11 +158,46 @@ function ask(d: Data, i: number): Turn {
 }
 const askAnything = (d: Data, lead: string, again = false): Turn => ({ say: [lead, again ? 'Anything else you would like to ask?' : 'Would you like to ask anything before we finish? Tap a topic or type your question.'], options: askOptions, state: { step: 'ask', data: d } });
 
+// A visitor who types a question in the middle of the chat should get an answer, not have the question saved as an answer.
+// Short replies that merely start with "do" or "what" (such as "do not know") are not treated as questions.
+const QUESTION_START = /^(how|what|whats|what's|when|why|can|could|will|would|is|are|which|who|where|should|tell me|please tell|i want to know|i would like to know|do you|do i|do we|does it|does my|can you|can i|can we|will you|will it|is it|are there)\b/i;
+export function looksLikeQuestion(text: string): boolean {
+  const t = text.trim();
+  if (t.length < 6 || t.length > 300) return false;
+  const words = t.split(/\s+/).length;
+  if (/\?\s*$/.test(t)) return words >= 2;
+  // "What we need is simple" is a statement about the business, not a question to us.
+  if (/^(what|how|when|where|why|which) (we|i|our|my|they|the way)\b/i.test(t)) return false;
+  return words >= 3 && QUESTION_START.test(t);
+}
+// Where the chat was waiting: shown again after a question is answered, so the visitor can carry on.
+function currentPrompt(s: State): { say: string[]; options?: string[] } | null {
+  const d = s.data;
+  switch (s.step) {
+    case 'pain': return { say: ['Which one is closest to your situation?'], options: [...GROUPS[d.group || 'Another business'].pains, 'Something else'] };
+    case 'need': return { say: ['What would you like help with?'], options: NEEDS };
+    case 'q': { const q = questions(d)[d.i ?? 0]; return q ? { say: [q.ask], options: q.options } : null; }
+    case 'name': return { say: ['May I have your name?'] };
+    case 'contact': return { say: ['What phone number (or email) can our team use to reach you?'] };
+    default: return null;
+  }
+}
+
 export function advance(s: State, raw: string): Turn {
   const input = String(raw ?? '');
   const d: Data = { ...s.data, qa: [...(s.data.qa || [])] };
   if (/^\/?(start|restart|cancel)$/i.test(input.trim())) return greeting();
   const text = input.replace(/\r/g, '').trim();
+  if (looksLikeQuestion(text)) {
+    const prompt = currentPrompt(s);
+    const exact = prompt?.options?.some((o) => o.toLowerCase() === text.toLowerCase());
+    if (prompt && !exact) {
+      const hit = FAQ.find((f) => f.keys.test(text));
+      if (hit) { d.qa!.push(['Asked, and answered by the guide', clean(text, 300)]); return { say: [hit.say, ...prompt.say], options: prompt.options, state: { step: s.step, data: d } }; }
+      d.qa!.push(['Question asked', clean(text, 300)]);
+      return { say: ['I am not sure about that one, so I have noted it down and our team will answer it for you.', ...prompt.say], options: prompt.options, state: { step: s.step, data: d } };
+    }
+  }
   switch (s.step) {
     case 'biz': {
       const typed = clean(text, 80);
@@ -209,7 +244,7 @@ export function advance(s: State, raw: string): Turn {
       }
       const topic = TOPIC_KEY[text];
       const hit = FAQ.find((f) => (topic ? f.keys.test(topic) : f.keys.test(text)));
-      if (hit) return askAnything(d, hit.say, true);
+      if (hit) { d.qa!.push([topic ? 'Asked about' : 'Asked, and answered by the guide', clean(topic ? text : text, 300)]); return askAnything(d, hit.say, true); }
       d.qa!.push(['Question asked', clean(text, 300)]);
       return askAnything(d, 'I am not sure about that one, so I have noted it down and our team will answer it for you.', true);
     }
