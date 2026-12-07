@@ -257,3 +257,64 @@ test('each question arrives as one message, with its short reason inside it', ()
   while (u.state.step === 'q') { u = advance(u.state, u.options?.[0] || 'Not sure'); if (u.state.step === 'q') assert.equal(u.say.length, 1); }
 });
 test('the greeting tells people they can type a question at any time', () => assert.match(greeting().say.join(' '), /just type it/));
+
+const describe = (_n: string, f: () => void) => f();
+const it = test;
+// Messy real-world input: none of this may be saved as a business, a problem or a name.
+describe('messy input', () => {
+  const at = (step: string) => {
+    let u = greeting(); if (step === 'biz') return u;
+    u = advance(u.state, 'Clinic or health'); if (step === 'pain') return u;
+    u = advance(u.state, GROUPS['Clinic or health'].pains[0]); return u;
+  };
+  for (const t of ['hi', 'hello sir', 'vanakkam', 'good morning', 'ok', 'thanks', 'yes', 'are you a bot', 'who are you', 'how are you', 'asdfgh', '???', 'stupid bot', 'back', 'stop']) {
+    it(`"${t}" at the business step is not saved as a business`, () => {
+      const r = advance(at('biz').state, t);
+      assert.equal(r.state.step, 'biz'); assert.equal(r.state.data.biz, undefined); assert.ok(r.options && r.options.length);
+    });
+  }
+  for (const t of ['hi', 'ok', 'are you a bot', '???']) {
+    it(`"${t}" at the problem step is not saved as a problem`, () => {
+      const r = advance(at('pain').state, t);
+      assert.equal(r.state.step, 'pain'); assert.equal((r.state.data.qa || []).length, 0);
+    });
+  }
+  it('Tamil script gets an honest English-only note and a way to a person', () => {
+    const r = advance(at('biz').state, 'வணக்கம்');
+    assert.equal(r.state.step, 'biz'); assert.match(r.say[0], /English only/); assert.match(r.say[0], /call me/);
+  });
+  it('Tanglish price and time questions are answered', () => {
+    assert.match(advance(at('biz').state, 'price evlo').say[0], /quoted in writing/);
+    assert.match(advance(at('biz').state, 'epo ready aagum').say[0], /date/);
+  });
+  for (const step of ['biz', 'pain']) {
+    for (const t of ['call me', 'I want to talk to a person', 'please call me back', 'speak to a human']) {
+      it(`"${t}" at ${step} jumps to name, then contact, then consent, and saves a usable enquiry`, () => {
+        let u = advance(at(step).state, t); assert.equal(u.state.step, 'name');
+        u = advance(u.state, 'Ravi'); assert.equal(u.state.step, 'contact');
+        u = advance(u.state, '9876543210'); assert.equal(u.state.step, 'consent');
+        u = advance(u.state, 'I agree'); assert.ok(u.finished);
+        const e = toEnquiry(u.state.data, 'test'); assert.equal(e.name, 'Ravi'); assert.equal(e.phone, '9876543210'); assert.match(e.message, /call from our team/);
+      });
+    }
+  }
+  it('a phone number typed early is kept and not asked for twice', () => {
+    let u = advance(at('biz').state, 'my number is 9876543210'); assert.equal(u.state.step, 'name'); assert.ok(u.state.data.phone);
+    u = advance(u.state, 'Ravi'); assert.equal(u.state.step, 'consent');
+  });
+  it('a bare number is not accepted as a name', () => {
+    let u = advance(at('biz').state, 'call me'); u = advance(u.state, '12345');
+    assert.equal(u.state.step, 'name'); assert.equal(u.state.data.name, undefined);
+    u = advance(u.state, 'ok'); assert.equal(u.state.step, 'name');
+  });
+  it('privacy requests are answered, nothing is saved, and the chat carries on', () => {
+    const r = advance(at('biz').state, 'delete my data'); assert.match(r.say[0], /viyaan2603@gmail.com/); assert.equal(r.state.step, 'biz');
+  });
+  it('start over, reset and Telegram /start with a payload all restart', () => {
+    for (const t of ['start over', 'reset', '/start', '/start@ViyaanBot', '/start abc123']) assert.equal(advance(at('pain').state, t).state.step, 'biz');
+  });
+  it('typed script and {site} are stored as plain text and never rendered as a link', () => {
+    const r = advance(at('biz').state, '<script>alert(1)</script> shop {site}');
+    assert.ok(!(r.state.data.biz || '').includes('{site}'));
+  });
+});

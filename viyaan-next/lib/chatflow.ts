@@ -150,10 +150,10 @@ const FAQ: { keys: RegExp; say: string }[] = [
   { keys: /whatsapp|message cost|ai cost|usage|domain|hosting|database|server|bill|monthly/i, say: 'The domain, hosting, database, WhatsApp messages, payment gateway and any AI usage are paid by you directly to those providers, in your own accounts. WhatsApp and AI are billed monthly by use. These are not part of our fee, and we never hold your money for them.' },
   { keys: /\bown|ownership|source code|lock.?in|belong|my data/i, say: 'Your domain, hosting, database and accounts are in your own name from the start. The code, design and data become yours once the project is paid and the agreement is signed. We take no commission and there is no lock-in.' },
   { keys: /cancel|refund|stop|break|exit|terminate|leave/i, say: 'You can end the contract with 30 days’ notice in writing. For a paid maintenance year, we refund the full months left after the notice ends, and support stops from then. The first free year has nothing to refund, and the build price is not refunded once delivered. Everything in your name stays yours.' },
-  { keys: /\btime\b|how long|days|weeks|deadline|when|how fast|delivery/i, say: 'We cannot give a date without knowing the scope, and we would rather not promise one we might miss. The written quote includes dates, and you see a working demo every week so you know where it stands.' },
+  { keys: /\btime\b|epo|eppo|how long|days|weeks|deadline|when|how fast|delivery/i, say: 'We cannot give a date without knowing the scope, and we would rather not promise one we might miss. The written quote includes dates, and you see a working demo every week so you know where it stands.' },
   { keys: /edit|change|update.*myself|myself|self/i, say: 'We are building a simple editor so you can make small, safe changes yourself, like a price or a photo. It is limited on purpose so a change cannot break your system. Until it is ready, changes are made by us under your maintenance.' },
   { keys: /technical|non.?tech|do not know|don't know|beginner|understand/i, say: 'That is completely fine. Tell us how your business works in your own words, and we explain every step in plain language.' },
-  { keys: /price|cost|rate|charge|how much|fee|budget|cheap|afford/i, say: 'Every project is quoted in writing before any work starts, and the price depends on what you need. Each service page on our website shows a starting price. You decide after seeing the quote, and you owe nothing if you do not go ahead.' },
+  { keys: /price|evlo|evvalavu|vilai|cost|rate|charge|how much|fee|budget|cheap|afford/i, say: 'Every project is quoted in writing before any work starts, and the price depends on what you need. Each service page on our website shows a starting price. You decide after seeing the quote, and you owe nothing if you do not go ahead.' },
 ];
 const TOPICS: [string, RegExp][] = [['Price', /price/], ['Free demo', /demo/], ['Maintenance', /maintenance/], ['Who owns it', /own/], ['WhatsApp and AI costs', /whatsapp/], ['Cancelling', /cancel/]];
 const askOptions = [...TOPICS.map((t) => t[0]), DONE_ASK];
@@ -185,6 +185,7 @@ const QUESTION_START = /^(how|what|whats|what's|when|why|can|could|will|would|is
 export function looksLikeQuestion(text: string): boolean {
   const t = text.trim();
   if (t.length < 6 || t.length > 300) return false;
+  if (/\b(evlo|evvalavu|eppadi|epo|eppo|vilai)\b/i.test(t)) return true;
   const words = t.split(/\s+/).length;
   if (/\?\s*$/.test(t)) return words >= 2;
   // "What we need is simple" is a statement about the business, not a question to us.
@@ -195,6 +196,7 @@ export function looksLikeQuestion(text: string): boolean {
 function currentPrompt(s: State): { say: string[]; options?: string[] } | null {
   const d = s.data;
   switch (s.step) {
+    case 'biz': return { say: ['What kind of business do you run?'], options: BIZ };
     case 'pain': return { say: ['Which one is closest to your situation?'], options: [...GROUPS[d.group || 'Another business'].pains, 'Something else'] };
     case 'need': return { say: ['What would you like help with?'], options: NEEDS };
     case 'q': { const q = questions(d)[d.i ?? 0]; return q ? { say: [q.ask], options: q.options } : null; }
@@ -204,11 +206,70 @@ function currentPrompt(s: State): { say: string[]; options?: string[] } | null {
   }
 }
 
+function consentTurn(d: Data): Turn {
+  return {
+    say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. You can ask us to delete your details at any time by email at viyaan2603@gmail.com. Please read our {site}/privacy and our {site}/terms first. Do you agree?'],
+    options: [AGREE], state: { step: 'consent', data: d },
+  };
+}
+
+// Things a real visitor types that are not an answer: greetings, "call me", "are you a bot", thanks, rude words, Tamil script, a bare phone number.
+// They get a plain reply and the same question again, instead of being saved as a business, a problem or a name.
+const HANDOFF = /\b(call me|phone me|ring me|contact me|whatsapp me|talk to (a |the |an )?(person|human|owner|someone|somebody|team|agent|staff)|speak (to|with) (a |the |an )?(person|human|owner|someone|somebody|team|agent|staff)|real person|live agent|human being|skip (this|the rest|all|questions)|just call)\b/i;
+const GREET = /^(hi+|hello+|hey+|hai|helo|vanakkam|namaste|namaskar|good (morning|afternoon|evening|night)|hello sir|hi sir|hello madam|hi team)[ !.,]*$/i;
+const BOTQ = /(are you|r u|you are) (a |an )?(bot|robot|human|real|ai|person|machine|chatgpt)|^who are you|^what are you|who am i (talking|chatting)/i;
+const ACK = /^(ok+|okay|k|thanks?|thank you|thx|yes|yeah|yep|no|nope|hmm+|fine|sure|right|cool|nice|good|great|alright)[ !.]*$/i;
+const RUDE = /(stupid|useless|idiot|fool|bloody|fuck|shit|bastard|nonsense|waste of|crap|dumb)/i;
+const PRIVACY = /(delete (my|the) (data|details|number|info)|remove my (data|details|number)|stop (messaging|calling|texting|sending)|do not (call|contact|message)|don'?t (call|contact|message)|unsubscribe|^stop$)/i;
+const BACK = /^(back|go back|undo|previous|change (my )?answer)[ !.]*$/i;
+const TAMIL = /[\u0B80-\u0BFF]/;
+
+function intent(s: State, d: Data, text: string): Turn | null {
+  const step = s.step;
+  if (!['biz', 'pain', 'need', 'q', 'ask', 'name', 'contact'].includes(step) || !text) return null;
+  const stay = (lead: string, extra: string[] = []): Turn => {
+    const p = currentPrompt(s) ?? (step === 'ask' ? { say: ['Would you like to ask anything else before we finish?'], options: askOptions } : null);
+    return { say: [lead, ...(p?.say ?? [])], options: p?.options ?? undefined, state: { step, data: d }, ...(extra.length ? {} : {}) };
+  };
+  const next = (lead: string): Turn => {
+    if (d.name && (d.phone || d.email)) return { ...consentTurn(d), say: [lead, ...consentTurn(d).say] };
+    if (d.name) return { say: [lead, 'What phone number (or email) can our team use to reach you?'], state: { step: 'contact', data: d } };
+    return { say: [lead, 'May I have your name?'], state: { step: 'name', data: d } };
+  };
+  // A contact detail typed too early is kept, so a lead is never lost.
+  const bare = text.replace(/^(my (number|phone|mobile|email|mail)( id)? is|number|phone|mobile|email|call me (on|at)|it is|it's)[: ]+/i, '').trim();
+  if (['biz', 'pain', 'need', 'ask'].includes(step) || (step === 'q' && validEmail(bare))) {
+    if (validEmail(bare)) { d.email = bare.slice(0, 120); d.qa!.push(['Shared early', 'email']); return next('Thank you, I have noted your email.'); }
+    if (validPhone(bare) && bare.replace(/\D/g, '').length >= 10 && !/[a-z]/i.test(bare)) { d.phone = bare.slice(0, 120); d.qa!.push(['Shared early', 'phone number']); return next('Thank you, I have noted your number.'); }
+  }
+  if (step === 'name' || step === 'contact') {
+    if (HANDOFF.test(text)) return stay('Of course, our team will reach out to you.');
+    if (RUDE.test(text)) return stay('I am sorry if this was not helpful. You can also message our team on WhatsApp at +91 73391 29828.');
+    if (GREET.test(text) || BOTQ.test(text)) return stay(BOTQ.test(text) ? BOT_SAY : 'Hello again.');
+    if (step === 'name' && (ACK.test(text) || !/[a-z஀-௿]/i.test(text))) return stay('Sorry, I need your name.');
+    return null;
+  }
+  if (HANDOFF.test(text)) { d.qa!.push(['Asked for', 'a call from our team']); return next('Of course. Our team will reach out to you. I only need your details so they can.'); }
+  if (PRIVACY.test(text)) return stay('Nothing is saved until you tap “I agree” at the very end. To delete details we already hold, or to stop messages, email viyaan2603@gmail.com and we will do it.');
+  if (BOTQ.test(text)) return stay(BOT_SAY);
+  if (/^how are you|^how r u|^how do you do/i.test(text)) return stay('I am well, thank you.');
+  if (RUDE.test(text)) return stay('I am sorry this was not helpful. You can message our team directly on WhatsApp at +91 73391 29828, or type “call me” and leave your number.');
+  if (BACK.test(text)) return stay('I cannot go back one step, but you can type “start over” to begin again.');
+  if ((step === 'biz' || step === 'pain') && (!/[a-z0-9஀-௿]{2}/i.test(text) || /(asdf|qwer|zxcv|hjkl|^[^aeiou0-9 ஀-௿]{4,}$)/i.test(text))) return stay('Sorry, I did not catch that.');
+  if (GREET.test(text)) return stay(step === 'biz' ? 'Hello! Nice to meet you.' : 'Hello again.');
+  if ((step === 'biz' || step === 'pain' || step === 'ask') && ACK.test(text) && !(step === 'ask' && /^no/i.test(text))) return stay('No problem.');
+  if ((step === 'biz' || step === 'need') && TAMIL.test(text)) return stay('Sorry, this chat understands English only. Please type in English, or type “call me” and our team will call you and talk in Tamil.');
+  return null;
+}
+const BOT_SAY = 'I am the Viyaan assistant, an automated guide with fixed questions, not a person. Our team reads everything you share and replies personally.';
+
 export function advance(s: State, raw: string): Turn {
   const input = String(raw ?? '');
   const d: Data = { ...s.data, qa: [...(s.data.qa || [])] };
-  if (/^\/?(start|restart|cancel)$/i.test(input.trim())) return greeting();
-  const text = input.replace(/\r/g, '').trim();
+  if (/^(\/(start|restart|cancel|reset)(@\w+)?(\s.*)?|(start|restart|cancel|reset|start over|begin again|new chat|start again))$/i.test(input.trim())) return greeting();
+  const text = input.replace(/\r/g, '').replace(/\{site\}/g, '').trim();
+  const early = intent(s, d, text);
+  if (early) return early;
   if (looksLikeQuestion(text)) {
     const prompt = currentPrompt(s);
     const exact = prompt?.options?.some((o) => o.toLowerCase() === text.toLowerCase());
@@ -273,6 +334,7 @@ export function advance(s: State, raw: string): Turn {
       const n = clean(text, 80);
       if (n.length < 2) return { say: ['Please tell me your name.'], state: s };
       d.name = n;
+      if (d.phone || d.email) return consentTurn(d);
       return { say: [`Nice to meet you, ${n}. What phone number (or email) can our team use to reach you?`], state: { step: 'contact', data: d } };
     }
     case 'contact': {
@@ -280,10 +342,7 @@ export function advance(s: State, raw: string): Turn {
       if (validEmail(v)) d.email = v;
       else if (validPhone(v)) d.phone = v;
       else return { say: ['That does not look right. Please send a 10-digit phone number (or start with + and the country code), or an email address.'], state: s };
-      return {
-        say: ['One last thing. We save these details only to reply to you and keep a record of our conversation. A free demo stays ours until you hire and pay us. You can ask us to delete your details at any time by email at viyaan2603@gmail.com. Please read our {site}/privacy and our {site}/terms first. Do you agree?'],
-        options: [AGREE], state: { step: 'consent', data: d },
-      };
+      return consentTurn(d);
     }
     case 'consent': {
       if (text.toLowerCase() !== AGREE.toLowerCase()) return { say: ['We can save your details only if you agree. Tap “I agree” to continue, or leave this chat and nothing is saved.'], options: [AGREE], state: s };
